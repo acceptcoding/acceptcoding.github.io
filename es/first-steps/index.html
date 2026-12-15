@@ -56,9 +56,9 @@
 <span class="tok-keyword">int</span> main() {
     <span class="tok-keyword">int</span> n;
     <span class="tok-builtin">cin</span> &gt;&gt; n;
-    <span class="tok-keyword">long</span> <span class="tok-keyword">long</span> sum = <span class="tok-number">0</span>;
+    <span class="tok-keyword">int</span> sum = <span class="tok-number">0</span>;
     <span class="tok-keyword">for</span> (<span class="tok-keyword">int</span> i = <span class="tok-number">0</span>; i &lt; n; i++) {
-        <span class="tok-keyword">long</span> <span class="tok-keyword">long</span> x;
+        <span class="tok-keyword">int</span> x;
         <span class="tok-builtin">cin</span> &gt;&gt; x;
         sum += x;
     }
@@ -70,13 +70,13 @@
 <span class="tok-keyword">int</span> main() {
     <span class="tok-keyword">int</span> n;
     <span class="tok-builtin">scanf</span>(<span class="tok-string">"%d"</span>, &amp;n);
-    <span class="tok-keyword">long</span> <span class="tok-keyword">long</span> sum = <span class="tok-number">0</span>;
+    <span class="tok-keyword">int</span> sum = <span class="tok-number">0</span>;
     <span class="tok-keyword">for</span> (<span class="tok-keyword">int</span> i = <span class="tok-number">0</span>; i &lt; n; i++) {
-        <span class="tok-keyword">long</span> <span class="tok-keyword">long</span> x;
-        <span class="tok-builtin">scanf</span>(<span class="tok-string">"%lld"</span>, &amp;x);
+        <span class="tok-keyword">int</span> x;
+        <span class="tok-builtin">scanf</span>(<span class="tok-string">"%d"</span>, &amp;x);
         sum += x;
     }
-    <span class="tok-builtin">printf</span>(<span class="tok-string">"%lld\n"</span>, sum);
+    <span class="tok-builtin">printf</span>(<span class="tok-string">"%d\n"</span>, sum);
     <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
 }
 </code></pre></figure></div><div role="tabpanel" id="fs-panel-java" aria-labelledby="fs-tab-java" data-lang="java"><figure class="fs-code"><pre tabindex="0" translate="no" aria-label="Código Java"><code><span class="tok-keyword">import</span> java.util.<span class="tok-builtin">Scanner</span>;
@@ -85,16 +85,16 @@
     <span class="tok-keyword">public</span> <span class="tok-keyword">static</span> <span class="tok-keyword">void</span> main(<span class="tok-keyword">String</span>[] args) {
         <span class="tok-builtin">Scanner</span> in = <span class="tok-keyword">new</span> <span class="tok-builtin">Scanner</span>(<span class="tok-builtin">System</span>.in);
         <span class="tok-keyword">int</span> n = in.nextInt();
-        <span class="tok-keyword">long</span> sum = <span class="tok-number">0</span>;
+        <span class="tok-keyword">int</span> sum = <span class="tok-number">0</span>;
         <span class="tok-keyword">for</span> (<span class="tok-keyword">int</span> i = <span class="tok-number">0</span>; i &lt; n; i++) {
-            sum += in.nextLong();
+            sum += in.nextInt();
         }
         <span class="tok-builtin">System</span>.out.println(sum);
     }
 }
 </code></pre></figure></div><div role="tabpanel" id="fs-panel-kotlin" aria-labelledby="fs-tab-kotlin" data-lang="kotlin"><figure class="fs-code"><pre tabindex="0" translate="no" aria-label="Código Kotlin"><code><span class="tok-keyword">fun</span> main() {
     <span class="tok-keyword">val</span> n = <span class="tok-keyword">readLine</span>()!!.<span class="tok-builtin">trim</span>().<span class="tok-builtin">toInt</span>()
-    <span class="tok-keyword">val</span> numbers = <span class="tok-keyword">readLine</span>()!!.<span class="tok-builtin">trim</span>().<span class="tok-builtin">split</span>(<span class="tok-string">" "</span>).<span class="tok-builtin">map</span> { it.<span class="tok-builtin">toLong</span>() }
+    <span class="tok-keyword">val</span> numbers = <span class="tok-keyword">readLine</span>()!!.<span class="tok-builtin">trim</span>().<span class="tok-builtin">split</span>(<span class="tok-string">" "</span>).<span class="tok-builtin">map</span> { it.<span class="tok-builtin">toInt</span>() }
     <span class="tok-keyword">println</span>(numbers.<span class="tok-builtin">take</span>(n).<span class="tok-builtin">sum</span>())
 }
 </code></pre></figure></div></div><p class="fs-java-note">En Java, el nombre de la clase depende de la regla de cada juez. Revisa la regla del juez antes de enviar.</p>
