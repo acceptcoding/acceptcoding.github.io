@@ -80,9 +80,9 @@ function publicize(source, language, page = 'daily', canonicalPath = null) {
 
 
 const notFoundCopy = {
-  pt: { title: 'Página não encontrada', message: 'O endereço que você abriu não existe ou não está disponível.', home: 'Ir para o início', daily: 'Treino de hoje', challenges: 'Desafios', back: '← Voltar', pageTitle: 'Página não encontrada — ACCEPT Coding Club' },
-  en: { title: 'Page not found', message: 'The address you opened does not exist or is not available.', home: 'Go to home', daily: "Today's training", challenges: 'Challenges', back: '← Go back', pageTitle: 'Page not found — ACCEPT Coding Club' },
-  es: { title: 'Página no encontrada', message: 'La dirección que abriste no existe o no está disponible.', home: 'Ir al inicio', daily: 'Entrenamiento de hoy', challenges: 'Desafíos', back: '← Volver', pageTitle: 'Página no encontrada — ACCEPT Coding Club' },
+  pt: { title: 'Página não encontrada', message: 'Esse endereço não existe.', daily: 'Treino de hoje', challenges: 'Desafios anteriores', pageTitle: 'Página não encontrada — ACCEPT Coding Club' },
+  en: { title: 'Page not found', message: 'That address does not exist.', daily: "Today's training", challenges: 'Previous challenges', pageTitle: 'Page not found — ACCEPT Coding Club' },
+  es: { title: 'Página no encontrada', message: 'Esa dirección no existe.', daily: 'Entrenamiento de hoy', challenges: 'Desafíos anteriores', pageTitle: 'Página no encontrada — ACCEPT Coding Club' },
 };
 
 function notFoundPage(source) {
@@ -93,19 +93,31 @@ function notFoundPage(source) {
   const footerEnd = publicSource.indexOf('</footer>', footerStart) + '</footer>'.length;
   const scriptStart = publicSource.indexOf('  <script type="module"', footerEnd);
   if (mainStart < 0 || mastheadEnd < '</header>'.length || footerStart < 0 || footerEnd < '</footer>'.length || scriptStart < 0) throw new Error('Could not locate shared shell in daily page');
-  const masthead = publicSource.slice(mainStart, mastheadEnd).replaceAll('href="/en/"', 'data-404-link="home" href="/en/"');
-  const footer = publicSource.slice(footerStart, footerEnd);
+  // The back arrow duplicates the "Home" nav link and crowds the controls on narrow screens.
+  const masthead = publicSource.slice(mainStart, mastheadEnd)
+    .replace(/<a class="daily-back"[^>]*>[^<]*<\/a>\s*/, '')
+    .replaceAll('href="/en/"', 'data-404-link="home" href="/en/"');
+  const toolsStart = publicSource.indexOf('    <div class="preference-tools-below">', mastheadEnd);
+  const footer = `${toolsStart >= 0 && toolsStart < footerStart ? publicSource.slice(toolsStart, footerStart) : ''}${publicSource.slice(footerStart, footerEnd)}`;
   const nav = `<nav class="primary-nav" data-404-nav aria-label="Primary navigation"><a data-404-link="home" data-i18n="homeNav" href="/en/">Home</a><a data-404-link="daily" data-i18n="dailyNav" href="/en/daily/">Today</a><a data-404-link="challenges" data-i18n="challengesNav" href="/en/challenges/">Challenges</a></nav>`;
   const text = key => Object.fromEntries(Object.entries(notFoundCopy).map(([language, copy]) => [language, copy[key]]));
   const textAttribute = key => escapeAttribute(JSON.stringify(text(key)));
-  const section = `<section class="home-content" aria-labelledby="not-found-title"><p class="section-kicker">404</p><h1 id="not-found-title" data-404-text="${textAttribute('title')}\">Page not found</h1><p class="home-lead" data-404-text="${textAttribute('message')}\">The address you opened does not exist or is not available.</p><nav class="pathway-list" data-404-recovery aria-label="Recovery links"><a class="pathway pathway-primary" data-404-link="home" href="/en/"><span class="pathway-icon" aria-hidden="true">⌂</span><span data-404-text="${textAttribute('home')}\">Go to home</span></a><a class="pathway" data-404-link="daily" href="/en/daily/"><span class="pathway-icon" aria-hidden="true">→</span><span data-404-text="${textAttribute('daily')}\">Today's training</span></a><a class="pathway" data-404-link="challenges" href="/en/challenges/"><span class="pathway-icon" aria-hidden="true">←</span><span data-404-text="${textAttribute('challenges')}\">Challenges</span></a></nav><p><a class="text-link" href="/en/" data-404-back data-404-text="${textAttribute('back')}\">← Go back</a></p></section>`;
-  const recoveryScript = `<script>!function(){var c=${JSON.stringify(COPY)},m=location.pathname.match(/^\\/(pt|en|es)(?:\\/|$)/),s=localStorage.getItem('accept-language'),p=(navigator.languages&&navigator.languages[0])||navigator.language||'',l=m?.[1]||s||String(p).toLowerCase().split('-')[0];l=l==='pt'||l==='es'?l:'en';document.documentElement.lang=l;document.documentElement.dataset.language=l;document.title=${JSON.stringify(Object.fromEntries(Object.entries(notFoundCopy).map(([language, copy]) => [language, copy.pageTitle])))}[l];var copy=c[l]||c.en;document.querySelectorAll('[data-i18n]').forEach(function(e){var k=e.dataset.i18n;if(copy[k]!==undefined)e.textContent=copy[k]});document.querySelectorAll('[data-i18n-aria]').forEach(function(e){var k=e.dataset.i18nAria;if(copy[k]!==undefined)e.setAttribute('aria-label',copy[k])});document.querySelectorAll('[data-i18n-title]').forEach(function(e){var k=e.dataset.i18nTitle;if(copy[k]!==undefined)e.title=copy[k]});document.querySelectorAll('[data-i18n-placeholder]').forEach(function(e){var k=e.dataset.i18nPlaceholder;if(copy[k]!==undefined)e.placeholder=copy[k]});document.querySelectorAll('[data-404-text]').forEach(function(e){var c=JSON.parse(e.dataset['404Text']);e.textContent=c[l]});document.querySelectorAll('[data-404-link]').forEach(function(e){e.href='/'+l+'/'+({home:'',daily:'daily/',challenges:'challenges/'}[e.dataset['404Link']]||'')});document.querySelector('[data-404-back]').href='/'+l+'/';document.querySelectorAll('[data-404-nav]').forEach(function(e){e.setAttribute('aria-label',l==='pt'?'Navegação principal':l==='es'?'Navegación principal':'Primary navigation')});document.querySelectorAll('[data-404-recovery]').forEach(function(e){e.setAttribute('aria-label',l==='pt'?'Links para recuperação':l==='es'?'Enlaces de recuperación':'Recovery links')});document.documentElement.classList.remove('language-pending')}();</script>`;
+  const section = `<section class="not-found" aria-labelledby="not-found-title"><p class="section-kicker">404</p><h1 id="not-found-title" data-404-text="${textAttribute('title')}\">Page not found</h1><p class="home-lead" data-404-text="${textAttribute('message')}\">That address does not exist.</p><div class="not-found-actions" data-404-recovery aria-label="Recovery links"><a class="not-found-primary" data-404-link="daily" href="/en/daily/" data-404-text="${textAttribute('daily')}\">Today's training</a><a class="not-found-secondary" data-404-link="challenges" href="/en/challenges/" data-404-text="${textAttribute('challenges')}\">Previous challenges</a></div></section>`;
+  const recoveryScript = `<script>!function(){var c=${JSON.stringify(COPY)},m=location.pathname.match(/^\\/(pt|en|es)(?:\\/|$)/),s=localStorage.getItem('accept-language'),p=(navigator.languages&&navigator.languages[0])||navigator.language||'',l=m?.[1]||s||String(p).toLowerCase().split('-')[0];l=l==='pt'||l==='es'?l:'en';document.documentElement.lang=l;document.documentElement.dataset.language=l;document.title=${JSON.stringify(Object.fromEntries(Object.entries(notFoundCopy).map(([language, copy]) => [language, copy.pageTitle])))}[l];var copy=c[l]||c.en;document.querySelectorAll('[data-i18n]').forEach(function(e){var k=e.dataset.i18n;if(copy[k]!==undefined)e.textContent=copy[k]});document.querySelectorAll('[data-i18n-aria]').forEach(function(e){var k=e.dataset.i18nAria;if(copy[k]!==undefined)e.setAttribute('aria-label',copy[k])});document.querySelectorAll('[data-i18n-title]').forEach(function(e){var k=e.dataset.i18nTitle;if(copy[k]!==undefined)e.title=copy[k]});document.querySelectorAll('[data-i18n-placeholder]').forEach(function(e){var k=e.dataset.i18nPlaceholder;if(copy[k]!==undefined)e.placeholder=copy[k]});document.querySelectorAll('.language-current').forEach(function(e){e.textContent=l.toUpperCase()});document.querySelectorAll('[data-404-text]').forEach(function(e){var c=JSON.parse(e.dataset['404Text']);e.textContent=c[l]});document.querySelectorAll('[data-404-link]').forEach(function(e){e.href='/'+l+'/'+({home:'',daily:'daily/',challenges:'challenges/'}[e.dataset['404Link']]||'')});document.querySelectorAll('[data-404-nav]').forEach(function(e){e.setAttribute('aria-label',l==='pt'?'Navegação principal':l==='es'?'Navegación principal':'Primary navigation')});document.querySelectorAll('[data-404-recovery]').forEach(function(e){e.setAttribute('aria-label',l==='pt'?'Links para recuperação':l==='es'?'Enlaces de recuperación':'Recovery links')});document.documentElement.classList.remove('language-pending')}();</script>`;
   return `${publicSource.slice(0, mainStart)}${masthead}\n    ${nav}\n    ${section}\n${footer}${recoveryScript}\n</main>\n</body>\n</html>`
     .replace('<html lang="en"', '<html lang="en" data-route-fallback="true"');
 }
 
-function homePage(source, language) {
-  const sourceWithoutBack = source.replace(/\s*<a class="daily-back[^"]*"[^>]*>[\s\S]*?<\/a>/, '');
+function helpMenu(source) {
+  const start = source.indexOf('        <details class="help-menu" id="help">');
+  const end = source.indexOf('        </details>\n', start) + '        </details>\n'.length;
+  if (start < 0 || end < start) throw new Error('Could not locate the help menu');
+  return source.slice(start, end);
+}
+
+function homePage(source, language, help) {
+  const marker = '    <div class="preference-tools-below">\n';
+  const sourceWithoutBack = source.replace(/\s*<a class="daily-back[^"]*"[^>]*>[\s\S]*?<\/a>/, '').replace(marker, marker + help);
   const start = sourceWithoutBack.indexOf('    <a class="how-to-return"');
   const end = sourceWithoutBack.indexOf('    </section>', start) + '    </section>'.length;
   if (start < 0 || end < 0) throw new Error('Could not locate home template content');
@@ -140,7 +152,7 @@ for (const language of languages) {
   const dailyDir = `${homeDir}/daily`;
   const challengesDir = `${homeDir}/challenges`;
   await Promise.all([mkdir(homeDir, { recursive: true }), mkdir(dailyDir, { recursive: true }), mkdir(challengesDir, { recursive: true })]);
-  await writeFile(`${homeDir}/index.html`, homePage(homeTemplate, language));
+  await writeFile(`${homeDir}/index.html`, homePage(homeTemplate, language, helpMenu(daily)));
   await writeFile(`${dailyDir}/index.html`, publicize(daily, language, 'daily', `/${language}/daily/`));
   await writeFile(`${challengesDir}/index.html`, publicize(previous, language, 'challenges', `/${language}/challenges/`));
   written += 3;

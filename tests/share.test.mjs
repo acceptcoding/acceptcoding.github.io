@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { balloonRepresentation, createSharePayload, formatShareDate, PUBLIC_ORIGIN, shareUrl } from '../js/share.js';
+import { balloonRepresentation, createSharePayload, formatShareDate, PUBLIC_ORIGIN, shareUrl } from '../js/share-policy.js';
 
 test('share visual progression uses 💻 for zero and balloons thereafter', () => {
   assert.deepEqual([0, 1, 2, 3, 4, 7, 10, 13].map(balloonRepresentation), [

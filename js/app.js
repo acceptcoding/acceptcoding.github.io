@@ -1,5 +1,5 @@
 import * as core from '../core.js?v=ladder-v17-feature-wave';
-import { COPY } from './i18n.js?v=ui-polish-33';
+import { COPY } from './i18n.js?v=ui-polish-34';
 import { userInfo, userStatus, problemUrl } from './codeforces.js?v=ui-polish-29';
 import { readLocal, writeLocal } from './storage.js?v=storage-v1';
 import { createLadderRepository } from './ladder-repository.js?v=ladder-repository-v1';
@@ -15,6 +15,8 @@ import { createInitialSession, LADDER_STATUS } from '../application/session.js';
 import { createChallengeViewModel } from '../application/view-model.js';
 import { officialRankName, rankClass, readableRankName, RANK_CLASSES } from '../application/account-view-model.js';
 import { renderProblemList } from '../ui/problem-list-renderer.js';
+import { buildStuckPrompt, chatbotLinks } from '../domain/stuck-prompt.js';
+import { createStuckMenus } from '../ui/stuck-menu.js';
 import { createAccountRenderer } from '../ui/account-renderer.js';
 import { createShareAdapter } from '../ui/share-adapter.js';
 import { createPreferencesControls } from '../ui/preferences-controls.js';
@@ -34,17 +36,6 @@ const pageIsHome = Boolean($('#home'));
 const pageIsHowTo = Boolean($('#how-to'));
 const pageIsGuide = Boolean($('#home'));
 const pageIsDaily = Boolean($('.daily-shell'));
-function movePreferenceMenusBelowMain() {
-  const menus = [...document.querySelectorAll('.preference-menu')];
-  if (!menus.length) return;
-  const target = pageIsHome ? $('.home-content') : pageIsCalendar ? $('.calendar-card') : pageIsDaily ? $('.daily-stage') : document.querySelector('main');
-  if (!target) return;
-  const row = document.createElement('div');
-  row.className = 'preference-tools-below';
-  menus.forEach((menu) => row.append(menu));
-  target.insertAdjacentElement('afterend', row);
-}
-movePreferenceMenusBelowMain();
 const LANGUAGE_NAMES = Object.freeze({ pt: 'Português', en: 'English', es: 'Español' });
 
 // The composition root keeps browser effects here while the application and
@@ -159,10 +150,6 @@ function clearRecentHandles() {
   closeHandleSuggestions();
   $('#handle')?.focus();
 }
-function updateSessionStateVisibility() {
-  const session = $('.session-state'); if (!session) return;
-  session.classList.toggle('is-empty', !session.textContent.trim());
-}
 function knownActivityForHandle(handle = loadedProjectionHandle()) {
   if (!state.knownSolved) state.knownSolved = persistence.readKnownSolved();
   return persistence.knownActivityForHandle(state.knownSolved, handle);
@@ -217,17 +204,6 @@ function canonicalizeStateUrl(today) {
 }
 function isHistoricalDate(date = state.date) { return Boolean(date && state.today && date < state.today); }
 function challengeContextLabel() { return t(isHistoricalDate() ? 'historicalChallenge' : 'homeDailyHeading'); }
-function urlFor(date, level = null, source = null, view = state.view) {
-  return new URL(compositionRoot.navigation.challengeUrl({
-    url: location.href,
-    date,
-    today: state.today,
-    level,
-    source,
-    view,
-    language: routeLanguage(location.pathname, currentLanguage()),
-  }), location.href);
-}
 function navigate(date, level = state.levelProvenance !== core.LEVEL_PROVENANCE.DEFAULT ? state.level : null, replace = false, view = state.view) {
   const source = state.levelProvenance === core.LEVEL_PROVENANCE.INFERRED ? core.LEVEL_PROVENANCE.INFERRED : null;
   const result = compositionRoot.navigation.navigate({ location: location.href, url: location.href, date, today: state.today, level, source, view, replace, language: routeLanguage(location.pathname, currentLanguage()) });
@@ -496,7 +472,7 @@ function renderLevelExplanation() {
 function shareIcon(kind) {
   if (kind === 'success') return '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>';
   if (kind === 'warning') return '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 4 3.5 19h17L12 4Z"/><path d="M12 9v4M12 16.5v.1"/></svg>';
-  return '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 11 7.6-4.5M8.2 13l7.6 4.5"/></svg>';
+  return '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>';
 }
 function copyTextWithBrowserFallback(text) {
   if (!document.body || typeof document.execCommand !== 'function') {
@@ -528,7 +504,7 @@ const shareAdapter = createShareAdapter({
   document,
   translate: t,
   ports: {
-    nativeShare: typeof navigator.share === 'function' ? (value) => navigator.share(value) : null,
+    nativeShare: null,
     clipboardWriteText: copyText,
   },
 });
@@ -536,7 +512,7 @@ async function shareChallenge() {
   const verification = verificationForSelectedDate();
   const language = routeLanguage(location.pathname, currentLanguage());
   const viewModel = createShareViewModel({ language, date: state.date, verification });
-  const command = createShareCommand({ title: DOCUMENT_TITLE, payload: viewModel.payload });
+  const command = createShareCommand({ title: DOCUMENT_TITLE, payload: viewModel.payload && { ...viewModel.payload, text: viewModel.payload.url } });
   await shareAdapter.execute(command);
 }
 function renderShareContext() {
@@ -579,9 +555,15 @@ function renderShareContext() {
       dateRow.append(solvedSummary);
     }
     if (solvedSummary) {
-      const solvedIds = verificationForSelectedDate()?.solvedIds;
-      const solvedCount = typeof solvedIds?.size === 'number' ? solvedIds.size : Array.isArray(solvedIds) ? solvedIds.length : 0;
-      solvedSummary.replaceChildren(document.createTextNode(`${t('solved')}: `), Object.assign(document.createElement('strong'), { textContent: String(solvedCount) }));
+      const verification = verificationForSelectedDate();
+      if (verification?.status !== 'CHECKED') {
+        solvedSummary.hidden = true;
+      } else {
+        solvedSummary.hidden = false;
+        const solvedIds = verification.solvedIds;
+        const solvedCount = typeof solvedIds?.size === 'number' ? solvedIds.size : Array.isArray(solvedIds) ? solvedIds.length : 0;
+        solvedSummary.replaceChildren(document.createTextNode(`${t('solved')}: `), Object.assign(document.createElement('strong'), { textContent: String(solvedCount) }));
+      }
     }
   }
   if (!context) return;
@@ -602,8 +584,36 @@ function headerLabel(full, short) {
   cell.append(fullLabel, shortLabel);
   return cell;
 }
+function stuckId(problem) { return `${problem.contestId ?? problem.id}${problem.index}`; }
+function stuckPromptFor(problem) {
+  return buildStuckPrompt({ language: currentLanguage(), url: problemUrl(problem), id: stuckId(problem), name: problem.name });
+}
+const stuckMenus = createStuckMenus(document, {
+  get label() { return t('stuck'); },
+  get copyLabel() { return t('stuckCopy'); },
+  get copiedLabel() { return t('stuckCopied'); },
+  get copyFailedLabel() { return t('stuckCopyFailed'); },
+  get newTabLabel() { return t('externalLinkHint'); },
+  problemId: stuckId,
+  menuTitle: (problem) => `${stuckId(problem)} · ${problem.name}`,
+  links: (problem) => chatbotLinks(stuckPromptFor(problem)),
+  prompt: stuckPromptFor,
+  copy: (text) => copyText(text),
+});
 function renderLadder() {
   const box = $('#ladder'); if (!box) return;
+  // Rows rise in only when the list itself changes (date, level, load), never while typing a handle.
+  const current = application.getState();
+  const entryKey = [current.date, current.level, current.view, Boolean(current.ladder)].join('|');
+  if (entryKey !== renderLadder.entryKey) {
+    renderLadder.entryKey = entryKey;
+    renderLadder.entering = true;
+    clearTimeout(renderLadder.entryTimer);
+    renderLadder.entryTimer = setTimeout(() => {
+      renderLadder.entering = false;
+      box.classList.remove('is-entering');
+    }, 600);
+  }
   const verification = verificationForSelectedDate();
   const model = createChallengeViewModel({ state: application.getState(), knownActivity: knownActivityForHandle(loadedProjectionHandle()), verification });
   renderProblemList({
@@ -621,7 +631,10 @@ function renderLadder() {
     statusGlyphs: statusGlyph,
     retry: () => loadLadder({ date: state.date }),
     challengeContextLabel,
+    stuckMenus,
   });
+  // renderProblemList resets the container's classes, so the flag goes on after it.
+  if (renderLadder.entering) box.classList.add('is-entering');
 }
 function loadLadder({ date = state.date } = {}) {
   if (!core.isSelectableDate(date, state.today)) {
@@ -642,12 +655,6 @@ function loadLadder({ date = state.date } = {}) {
   });
 }
 
-function renderHandleRank() {
-  accountRenderer.renderHandleRank();
-}
-function renderHandleDisplay() {
-  accountRenderer.renderHandleDisplay();
-}
 function renderProfile() {
   accountRenderer.renderProfile();
 }
@@ -742,6 +749,9 @@ const accountSync = createAccountSync({
       } else if (meta.phase === 'profile-error') {
         state.syncError = patch.syncError?.code === 'HANDLE_NOT_FOUND' ? 'handleNotFound' : 'apiError';
         state.identityStatus = 'accountDataError'; renderProfile(); renderCompletion();
+      } else if (meta.phase === 'stale') {
+        state.identityStatus = '';
+        renderProfile(); renderCompletion();
       } else if (meta.phase === 'unavailable') {
         state.identityStatus = 'statusUnavailable'; renderProfile();
         renderLadder(); renderCompletion();
@@ -898,11 +908,7 @@ function renderCalendar() {
   const parsed = compositionRoot.navigation.readState(location.href, today);
   canonicalizeDateUrl(parsed.date);
   const initial = parsed.date;
-  const calendarParams = new URL(location.href).searchParams;
   const retained = compositionRoot.calendar.retainedQueryContext(location.href);
-  const retainedLevel = retained.level;
-  const retainedView = retained.view;
-  const retainedSource = retained.levelSource;
   const monthStart = (month) => new Date(`${month}-01T12:00:00Z`);
   const monthBounds = compositionRoot.calendar.monthBounds(today);
   const minMonth = monthBounds.minMonth;

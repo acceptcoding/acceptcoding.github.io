@@ -142,7 +142,7 @@ test('rank colors and bold handle names are applied only to loaded rated handles
   const accountViewModel = await readFile(new URL('../application/account-view-model.js', import.meta.url), 'utf8');
   assert.match(accountViewModel, /mikemirzayanov: 'Headquarters'/);
   assert.match(accountViewModel, /if \(value === 'tourist' \|\| Number\.isFinite\(rating\) && rating >= 4000\) return 'tourist'/);
-  assert.match(app, /function renderHandleRank\(\)/);
+  assert.match(accountRenderer, /function renderHandleRank\(\)/);
   assert.match(app, /if \(state\.profile && loadedProjectionHandle\(\)\) row\.classList\.add\(rankClass\(officialRankName\(state\.profile\)\)\)/);
   assert.match(css, /\.profile\.rank-legendary \.profile-rank \{ color: var\(--rank-grandmaster\); \}/);
   assert.match(css, /\.profile\.rank-tourist \.profile-rank \{ color: var\(--ink\); font-weight: 700; \}/);
@@ -192,16 +192,16 @@ test('new and different handles infer their own level and owner', () => {
 });
 
 test('identity status reflects loaded progress and editing intent', () => {
-  assert.match(html, /<p class="identity-kicker" role="status" aria-live="polite" data-i18n="handleLabel">Digite um handle do Codeforces\.\.\.<\/p>/);
+  assert.match(html, /<p class="identity-kicker" role="status" aria-live="polite" data-i18n="handleLabel">Opcional: informe seu handle do Codeforces para acompanhar os envios aceitos\.<\/p>/);
   assert.match(accountRenderer, /state\.identityStatus \|\| \(complete && !hasVisibleSolved \? 'goForIt' : 'handleLabel'\)/);
   assert.match(app, /onHandleFocus: \(\) => \{[\s\S]*state\.identityStatus = 'handleLabel'/);
   assert.match(app, /onHandleInput: \(\) => \{[\s\S]*accountSync\.invalidate\(\);[\s\S]*state\.syncing = false;[\s\S]*state\.syncTarget = ''/);
   assert.match(css, /\.profile\.rank-legendary \.profile-rating \{ color: var\(--rank-grandmaster\); \}/);
   assert.deepEqual(Object.values(COPY).map(copy => copy.goForIt), ['Bora!', 'Go for it!', '¡Dale!']);
   assert.deepEqual(Object.values(COPY).map(copy => copy.handleLabel), [
-    'Digite um handle do Codeforces...',
-    'Enter a Codeforces handle...',
-    'Escribe un handle de Codeforces...',
+    'Opcional: informe seu handle do Codeforces para acompanhar os envios aceitos.',
+    'Optional: enter your Codeforces handle to track accepted submissions.',
+    'Opcional: indica tu handle de Codeforces para seguir tus envíos aceptados.',
   ]);
 });
 test('manual selection belongs to the loaded handle and refresh preserves it only for that owner', () => {
@@ -258,7 +258,7 @@ test('responsive rules preserve one internal brand geometry and reflow utilities
   assert.doesNotMatch(mobile, /\.brand-block \{[^}]*--brand-(?:balloon-width|lockup-gap|name-size|club-size):/);
   assert.doesNotMatch(css.slice(css.indexOf('@media (max-width: 370px)'), css.indexOf('@media (max-width: 400px)')), /\.brand-block \{[^}]*--brand-/);
   assert.match(mobile, /\.masthead \{ min-height: 64px; margin-bottom: 14px; \}/);
-  assert.match(mobile, /\.tools \{ gap: 6px; \}/);
+  assert.doesNotMatch(mobile, /\.tools \{/);
   assert.match(css, /\.preference-menu \{[^}]*position: relative; flex: 0 0 auto/);
   assert.match(css, /\.preference-trigger \{[^}]*list-style: none/);
   assert.match(mobile, /\.masthead \{ min-height: 64px; margin-bottom: 14px; \}/);

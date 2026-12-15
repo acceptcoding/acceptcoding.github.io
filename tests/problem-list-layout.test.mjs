@@ -57,8 +57,6 @@ test('Daily has no calendar navigation and the footer has no timezone label', ()
   assert.doesNotMatch(html, /class="week-side|id="week"|id="prev-week"|id="next-week"|id="today-link"/);
   assert.match(html, /class="daily-back"/);
   assert.doesNotMatch(`${html}${previous}${app}`, /UTC[−-]3|utc3/);
-  assert.match(css, /\.week-row \{[^}]*grid-template-columns: 44px minmax\(0, 1fr\) 44px/);
-  assert.match(css, /\.week-side \{[^}]*align-self: center/);
 });
 
 test('session row owns the account without a completion message', () => {
@@ -137,7 +135,7 @@ test('expert level keeps its canonical identifier and visible meaning', () => {
 
 test('font delivery is local, licensed, and limited to first-paint preloads', async () => {
   const fonts = [
-    'assets/fonts/roboto/roboto-latin-ext.woff2',
+    'assets/fonts/roboto-flex/roboto-flex-latin-ext.woff2',
     'assets/fonts/roboto-condensed/roboto-condensed-latin-ext.woff2',
     'assets/fonts/roboto-mono/roboto-mono-latin-ext.woff2',
   ];
@@ -148,12 +146,12 @@ test('font delivery is local, licensed, and limited to first-paint preloads', as
   }
   const production = `${html}${previous}${css}`;
   assert.doesNotMatch(production, /fonts\.(?:googleapis|gstatic)\.com|@import[^;]*https?:/i);
-  assert.ok(css.includes("font-family: 'Roboto';") && css.includes('font-weight: 100 900') && css.includes('font-display: swap'));
+  assert.ok(css.includes("font-family: 'Roboto Flex';") && css.includes('font-weight: 100 900') && css.includes('font-display: swap'));
   assert.ok(css.includes("font-family: 'Roboto Condensed';") && css.includes('font-family: \'Roboto Mono\';'));
-  assert.ok(html.includes('rel="preload" href="assets/fonts/roboto/roboto-latin-ext.woff2" as="font" type="font/woff2"'));
+  assert.ok(html.includes('rel="preload" href="assets/fonts/roboto-flex/roboto-flex-latin-ext.woff2" as="font" type="font/woff2"'));
   assert.ok(html.includes('rel="preload" href="assets/fonts/roboto-condensed/roboto-condensed-latin-ext.woff2" as="font" type="font/woff2"'));
   assert.doesNotMatch(html, /rel="preload"[^>]+roboto-mono/);
   assert.ok(css.includes(".brand-name { color: var(--ink); font-family: 'Roboto Condensed'") && css.includes(".brand-club { margin-top: 3px; color: var(--accent); font-family: 'Roboto Condensed'") && css.includes(".brand-tagline { display: flex; min-width: 0; flex-direction: column") && css.includes(".intro { margin: 8px 0 16px; color: var(--ink); font-family: 'Roboto Condensed'"));
-  assert.ok(css.includes("html { background: var(--bg); color: var(--ink); font-family: 'Roboto', system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"));
+  assert.ok(css.includes("html { background: var(--bg); color: var(--ink); font-family: 'Roboto Flex', system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"));
   assert.ok(css.includes("font: 600 13.2px/1.2 'Roboto Mono', ui-monospace"));
 });

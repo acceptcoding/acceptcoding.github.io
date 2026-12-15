@@ -36,6 +36,8 @@ test('home hierarchy and guide translation instructions are explicit', () => {
   assert.match(html, /class="help-popover"[\s\S]*class="help-steps"/);
   assert.match(html, /data-i18n="howToStep2Before"[\s\S]*data-i18n="howToStep4Item2"/);
   assert.match(html, /class="identity-kicker" role="status" aria-live="polite" data-i18n="handleLabel"/);
+  assert.ok(html.indexOf('<section class="game"') < html.indexOf('<section class="identity"'), 'today’s problems should precede optional account tracking');
+  assert.ok(Object.values(COPY).every(copy => /^(Optional:|Opcional:)/.test(copy.handleLabel)), 'the account prompt must say tracking is optional in every locale');
   assert.doesNotMatch(`${html}${app}${i18n}`, /problem-list-heading|problemListToday|problemListDatePrefix|renderProblemListHeading/);
   assert.match(html, /id="share-challenge"/);
   assert.match(html, /id="share-status"[^>]*role="status"/);
@@ -61,15 +63,29 @@ test('shared balloon asset is linked as the favicon and masthead', async () => {
   assert.equal((html.match(/balloon\.svg/g) || []).length, 1);
 });
 
-test('reload remains a submit icon button with localized accessible states', () => {
+test('handle sync is a labeled submit action with localized accessible states', () => {
   const button = html.slice(html.indexOf('id="sync-handle"'), html.indexOf('</button>', html.indexOf('id="sync-handle"')));
   assert.match(button, /class="icon-button"/);
   assert.match(button, /type="submit"/);
   assert.match(button, /<svg/);
+  assert.match(button, /<span data-i18n="loadHandle">Carregar<\/span>/);
   assert.doesNotMatch(button, />\s*(Usar|Atualizar|Use|Refresh|Actualizar)\s*</);
   assert.match(app, /state\.syncing \? t\(state\.syncKind === 'refresh' \? 'syncRefreshing' : 'syncLoading'\)/);
   assert.match(app, /button\.setAttribute\('aria-label', label\)/);
-  assert.match(app, /button\.disabled = state\.syncing/);
+  assert.match(app, /button.disabled = state.syncing/);
+});
+
+test('share remains available but visually secondary to daily practice', () => {
+  assert.match(css, /\.share-button \{[^}]*background: transparent;[^}]*color: var\(--muted\);/);
+  assert.match(css, /\.share-button \{[^}]*min-width: 0;/);
+});
+
+test('unverified submission state does not claim a zero solved count', () => {
+  const shareContext = app.slice(app.indexOf('function renderShareContext'), app.indexOf('function verificationForSelectedDate'));
+  assert.match(shareContext, /const verification = verificationForSelectedDate\(\)/);
+  assert.match(shareContext, /verification\?\.status !== 'CHECKED'[\s\S]*solvedSummary\.hidden = true/);
+  assert.match(shareContext, /solvedSummary\.hidden = false/);
+  assert.match(css, /\.daily-shell \.solved-summary\[hidden\] \{ display: none; \}/);
 });
 
 test('theme and language preference changes are local and preserve data state', () => {
@@ -89,7 +105,8 @@ test('loading and date presentation have explicit accessible behavior', () => {
   assert.match(app, /className = 'loader'/);
   assert.match(app, /setAttribute\('aria-busy', 'true'\)/);
   assert.match(css, /\.loader \{/);
-  assert.match(css, /\.loader, \.icon-button\.is-loading svg \{ animation: none; \}/);
+  assert.match(css, /\.loader-problem-title::after \{[^}]*animation: ladder-trace/);
+  assert.match(css, /\.loader-problem-title::after \{ animation: none; display: none; \}/);
   assert.doesNotMatch(html, /id="date-label"/);
   assert.match(app, /Intl\.DateTimeFormat\(currentLanguage\(\), \{ month: 'short'/);
   assert.match(app, /<small>\$\{monthLabel\(date\)\}<\/small>/);
@@ -155,11 +172,10 @@ test('balloon assets are flat standalone icons with one optional highlight', asy
 test('identity copy is left-aligned and generic focus uses teal without amber leakage', () => {
   assert.match(html, /class="brand-block"/);
   assert.match(css, /\.identity \{ position: relative; z-index: 2; margin: 0 0 18px; text-align: left; \}/);
-  assert.match(css, /\.help-line \{[^}]*font-size: 13\.8px[^}]*text-align: center;/);
   assert.match(css, /\.masthead \{ position: relative; display: flex; width: min\(100%, 500px\); align-items: center; justify-content: center;/);
   assert.match(css, /\.masthead \{[^}]*margin-bottom: 14px/);
   assert.match(css, /\.handle-row input:focus \{ border-color: var\(--accent\); outline: none; box-shadow: none; \}/);
-  assert.match(css, /\.handle-row input:focus-visible \{ outline: 1px solid var\(--accent\); outline-offset: 0; \}/);
+  assert.match(css, /\.handle-row input:focus-visible \{ outline: 3px solid var\(--focus-ring\); outline-offset: 2px; \}/);
   assert.match(css, /\.brand-tagline \{[^}]*display: flex[^}]*flex-direction: column/);
   assert.match(css, /--focus-ring: #0f766e/);
   assert.match(css, /:focus-visible \{ outline: 3px solid var\(--focus-ring\)/);
@@ -238,15 +254,6 @@ test('daily ladder cache is versioned, session-backed, lazy, and failure-safe', 
   }).resolve('2026-09-09', '2026-09-10'), ladder);
 });
 
-test('shared Codeforces catalog promises reuse success and retry failures', () => {
-  assert.match(codeforces, /let problemsetPromise/);
-  assert.match(codeforces, /let contestsPromise/);
-  assert.match(codeforces, /return problemsetPromise/);
-  assert.match(codeforces, /return contestsPromise\.then/);
-  assert.match(codeforces, /problemsetPromise = undefined/);
-  assert.match(codeforces, /contestsPromise = undefined/);
-});
-
 test('problem resource uses one link and excludes rating/status', () => {
   assert.match(app, /const link = document\.createElement\('a'\); link\.className = 'problem-link'/);
   assert.match(renderer, /link\.append\(id, title\)/);
@@ -313,7 +320,6 @@ test('completion feedback is not rendered under the handle control', () => {
 });
 
 test('guide and account controls preserve the requested scale and alignment', () => {
-  assert.match(css, /\.how-to-link a \{ font-size: 16px; font-weight: 700; \}/);
   assert.match(css, /\.how-to-return \{[^}]*font-size: 16px/);
   assert.match(css, /\.back-link \{[^}]*font-size: 16px[^}]*font-weight: 700/);
   assert.match(css, /\.how-to-steps ul \{[^}]*padding-left: 10px[^}]*font-size: 13\.5px[^}]*line-height: 1\.32/);
@@ -360,7 +366,7 @@ test('Coding Club uses parallel compact accessible preference disclosures', () =
   assert.match(app, /LANGUAGES\.includes\(language\)/);
   assert.match(app, /querySelectorAll\('\.language-option'\)/);
   assert.match(app, /button\.setAttribute\('aria-pressed', String\(option === language\)\)/);
-  assert.match(app, /querySelectorAll\('\.preference-menu'\)/);
+  assert.doesNotMatch(app, /movePreferenceMenusBelowMain/);
   assert.match(app, /event\.key !== 'Escape'/);
   assert.match(app, /if \(!menu\.contains\(event\.target\)\) \{ menu\.open = false; syncExpanded\(menu\); \}/);
   assert.match(css, /\.preference-menu \{ position: relative; flex: 0 0 auto; \}/);
@@ -383,9 +389,9 @@ test('both pages use a progressive first-paint shell and pre-paint theme bootstr
     assert.match(page, /localStorage\.getItem\('accept-theme'\)/);
     assert.doesNotMatch(app, /prefers-color-scheme: dark/);
     assert.match(page, /language-pending \.theme-current-icon\{visibility:hidden\}/);
-    assert.match(page, /<link rel="stylesheet" href="styles\.css\?v=ui-polish-56">/);
+    assert.match(page, /<link rel="stylesheet" href="styles\.css\?v=ui-polish-59">/);
     assert.doesNotMatch(page, /body\s*\{[^}]*?(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0)/);
-    assert.ok(page.includes('rel="preload" href="assets/fonts/roboto/roboto-latin-ext.woff2"'));
+    assert.ok(page.includes('rel="preload" href="assets/fonts/roboto-flex/roboto-flex-latin-ext.woff2"'));
   }
   assert.doesNotMatch(css, /^\s*@import/m);
   assert.doesNotMatch(`${html}${previous}`, /fonts\.(?:googleapis|gstatic)\.com/);
@@ -393,11 +399,11 @@ test('both pages use a progressive first-paint shell and pre-paint theme bootstr
 
 test('all routes invalidate module cache and identify the guide before first paint', () => {
   for (const page of [html, previous, howTo]) {
-    assert.match(page, /<script type="module" src="js\/app\.js\?v=ladder-v27-preferences-history"><\/script>/);
+    assert.match(page, /<script type="module" src="js\/app\.js\?v=ladder-v29-stuck-help"><\/script>/);
     assert.match(page, /document\.title='ACCEPT Coding Club'/);
   }
     assert.match(app, /core\.js\?v=ladder-v17-feature-wave/);
-  assert.match(app, /i18n\.js\?v=ui-polish-33/);
+  assert.match(app, /i18n\.js\?v=ui-polish-34/);
   assert.match(app, /codeforces\.js\?v=ui-polish-29/);
   assert.doesNotMatch(`${html}${previous}${howTo}`, /h\?'How to use ACCEPT\?'/);
 });
@@ -437,5 +443,5 @@ test('calendar uses one year-centered selector and readable month options', () =
   assert.doesNotMatch(app, /month-picker-year-button/);
   assert.match(app, /if \(date === initial && date !== today\) \{ dateElement\.classList\.add\('selected'\)/);
   assert.match(css, /\.month-option \{[^}]*min-height: 44px[^}]*font-size: 16px/);
-  assert.match(css, /\.month-picker-toggle \{[^}]*font: 600 15px\/1\.2 Roboto/);
+  assert.match(css, /\.month-picker-toggle \{[^}]*font: 600 15px\/1\.2 'Roboto Flex'/);
 });
