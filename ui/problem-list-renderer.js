@@ -1,3 +1,4 @@
+
 function labelFor(translate, key) {
   return typeof translate === 'function' ? translate(key) : key;
 }
@@ -20,7 +21,7 @@ function headerLabel(doc, full, short) {
   return cell;
 }
 
-function renderHeader(doc, container, translate) {
+function renderHeader(doc, container, translate, withStuck) {
   const header = doc.createElement('div');
   header.className = 'problem-grid problem-header';
   header.id = 'problem-headers';
@@ -46,7 +47,15 @@ function renderHeader(doc, container, translate) {
   done.setAttribute('role', 'columnheader');
   done.append(headerLabel(doc, labelFor(translate, 'problemHeaderDone'), labelFor(translate, 'problemHeaderDone')));
 
-  header.append(id, problem, difficulty, done);
+  header.append(id, problem, difficulty);
+  if (withStuck) {
+    const stuck = doc.createElement('span');
+    stuck.className = 'problem-header-cell problem-header-stuck';
+    stuck.setAttribute('role', 'columnheader');
+    stuck.append(headerLabel(doc, labelFor(translate, 'stuck'), labelFor(translate, 'stuckHeader')));
+    header.append(stuck);
+  }
+  header.append(done);
   container.append(header);
 }
 
@@ -69,7 +78,7 @@ function renderUnavailable(container, doc, model, translate, retry, challengeCon
   }
 }
 
-function renderRow(doc, container, problem, row, translate, problemUrl, ratingCategory, statusLabels, statusGlyphs) {
+function renderRow(doc, container, problem, row, translate, problemUrl, ratingCategory, statusLabels, statusGlyphs, stuckMenus) {
   const element = doc.createElement('div');
   element.className = 'problem problem-grid';
   element.setAttribute('role', 'row');
@@ -118,7 +127,9 @@ function renderRow(doc, container, problem, row, translate, problemUrl, ratingCa
   statusCell.setAttribute('role', 'cell');
   statusCell.append(mark);
 
-  element.append(problemCell, rating, statusCell);
+  element.append(problemCell, rating);
+  if (stuckMenus) element.append(stuckMenus.cell(problem));
+  element.append(statusCell);
   container.append(element);
 }
 
@@ -133,6 +144,7 @@ export function renderProblemList({
   statusGlyphs = { current: '✓', 'current-wrong': '✗', known: '✓', 'known-wrong': '✗' },
   retry,
   challengeContextLabel,
+  stuckMenus,
 }) {
   if (!container) return;
   if (!model) throw new TypeError('renderProblemList requires a model');
@@ -158,7 +170,25 @@ export function renderProblemList({
     loader.setAttribute('role', 'status');
     const context = typeof challengeContextLabel === 'function' ? challengeContextLabel() : challengeContextLabel;
     loader.setAttribute('aria-label', context ? `${labelFor(translate, 'loading')} — ${context}` : labelFor(translate, 'loading'));
-    loader.textContent = labelFor(translate, 'loading');
+    const rows = doc.createElement('span');
+    rows.className = 'loader-rows';
+    rows.setAttribute('aria-hidden', 'true');
+    for (let index = 0; index < 3; index += 1) {
+      const row = doc.createElement('span');
+      row.className = 'loader-problem';
+      const key = doc.createElement('span');
+      key.className = 'loader-problem-key';
+      const title = doc.createElement('span');
+      title.className = 'loader-problem-title';
+      const rating = doc.createElement('span');
+      rating.className = 'loader-problem-rating';
+      row.append(key, title, rating);
+      rows.append(row);
+    }
+    const label = doc.createElement('span');
+    label.className = 'loader-label';
+    label.textContent = labelFor(translate, 'loading');
+    loader.append(rows, label);
     container.append(loader);
     return;
   }
@@ -178,6 +208,8 @@ export function renderProblemList({
     return;
   }
 
-  renderHeader(doc, container, translate);
-  items.forEach((problem, index) => renderRow(doc, container, problem, model.rows?.[index], translate, problemUrl, ratingCategory, statusLabels, statusGlyphs));
+  if (stuckMenus) container.classList.add('has-stuck');
+  stuckMenus?.closeAll();
+  renderHeader(doc, container, translate, Boolean(stuckMenus));
+  items.forEach((problem, index) => renderRow(doc, container, problem, model.rows?.[index], translate, problemUrl, ratingCategory, statusLabels, statusGlyphs, stuckMenus));
 }

@@ -41,11 +41,38 @@ test('renders header order, one title anchor, and row cell order', () => {
   assert.equal(row.children[0].children[0].children[1].className, 'problem-title');
 });
 
+test('with stuck menus the Help cell and column sit between Rating and Status, and the table is flagged', () => {
+  const box = container();
+  const closed = [];
+  const stuckMenus = { closeAll: () => closed.push(true), cell: (item) => Object.assign(new Node('span', doc), { className: `problem-stuck-cell for-${item.name}` }) };
+  renderProblemList({ ...dependencies, container: box, stuckMenus, model: { status: 'ready', items: [problem('First'), problem('Second')], rows: [] } });
+  assert.ok(box.classListValue.includes('has-stuck'));
+  assert.equal(closed.length, 1);
+  const header = box.children[0];
+  assert.deepEqual(header.children.map((child) => child.className.replace('problem-header-cell ', '')), ['problem-header-id', 'problem-header-problem', 'problem-header-difficulty', 'problem-header-stuck', 'problem-header-done']);
+  assert.equal(header.children[3].attributes.role, 'columnheader');
+  assert.deepEqual(box.children.slice(1).map((row) => row.children[2].className), ['problem-stuck-cell for-First', 'problem-stuck-cell for-Second']);
+  assert.equal(box.children[1].children.at(-1).className, 'problem-status-cell');
+});
+
+test('without stuck menus the table keeps its four columns', () => {
+  const box = container();
+  renderProblemList({ ...dependencies, container: box, model: { status: 'ready', items: [problem('First')], rows: [] } });
+  assert.ok(!box.classListValue.includes('has-stuck'));
+  assert.equal(box.children[0].children.length, 4);
+  assert.equal(box.children[1].children.length, 3);
+});
+
 test('preserves loading, unavailable, error retry, and empty states', () => {
   const loading = container();
   renderProblemList({ ...dependencies, container: loading, model: { loading: true, status: 'loading' } });
   assert.equal(loading.attributes['aria-busy'], 'true');
   assert.equal(loading.children[0].className, 'loader');
+  assert.equal(loading.children[0].attributes.role, 'status');
+  assert.equal(loading.children[0].children[0].className, 'loader-rows');
+  assert.equal(loading.children[0].children[0].attributes['aria-hidden'], 'true');
+  assert.deepEqual(loading.children[0].children[0].children.map((row) => row.className), ['loader-problem', 'loader-problem', 'loader-problem']);
+  assert.equal(loading.children[0].children[1].textContent, 'Loading');
 
   const unavailable = container();
   renderProblemList({ ...dependencies, container: unavailable, model: { status: 'unavailable' } });
@@ -63,3 +90,4 @@ test('preserves loading, unavailable, error retry, and empty states', () => {
   renderProblemList({ ...dependencies, container: empty, model: { status: 'ready', items: [] } });
   assert.equal(empty.textContent, 'Empty');
 });
+

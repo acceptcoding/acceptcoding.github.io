@@ -43,9 +43,9 @@ test('header balloon uses a longer curved tail while favicon stays independent',
 
 test('localized problem headers and mobile difficulty abbreviations are explicit', () => {
   assert.deepEqual(Object.values(COPY).map(copy => [copy.problemHeaderDifficulty, copy.problemHeaderDifficultyShort, copy.problemHeaderProblem, copy.problemHeaderId, copy.problemHeaderDone]), [
-    ['Dificuldade', 'Rating', 'Problema', 'ID', 'Feito?'],
-    ['Codeforces rating', 'Rating', 'Problem', 'ID', 'Done?'],
-    ['Dificultad', 'Rating', 'Problema', 'ID', '¿Listo?'],
+    ['Dificuldade', 'Rating', 'Problema', 'ID', 'Status'],
+    ['Codeforces rating', 'Rating', 'Problem', 'ID', 'Status'],
+    ['Dificultad', 'Rating', 'Problema', 'ID', 'Estado'],
   ]);
   assert.match(app, /function renderProblemHeader\(box\)/);
   assert.match(app, /setAttribute\('role', 'columnheader'\)/);
@@ -76,7 +76,8 @@ test('status rendering has filled, hollow, and neutral structural states', () =>
 
 test('header and problem rows preserve title, rating, then status order', () => {
   assert.match(app, /header\.id = 'problem-headers'/);
-  assert.match(renderer, /header\.append\(id, problem, difficulty, done\)/);
+  assert.match(renderer, /header\.append\(id, problem, difficulty\);[\s\S]*?header\.append\(done\);/);
+  assert.match(renderer, /element\.append\(problemCell, rating\);[\s\S]*?stuckMenus\.cell\(problem\)[\s\S]*?element\.append\(statusCell\);/);
   assert.match(app, /row\.append\(problemCell, rating, statusCell\)/);
   assert.match(app, /header\.className = 'problem-grid problem-header'/);
   assert.match(app, /row\.classList\.add\('problem-grid'\)/);
