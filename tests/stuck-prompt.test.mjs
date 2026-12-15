@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildStuckPrompt, chatbotLinks, CHATBOTS } from '../domain/stuck-prompt.js';
+import { buildStuckPrompt as build, chatbotLinks, CHATBOTS, STUCK_MODES } from '../domain/stuck-prompt.js';
+
+// The tutoring prompt is the 'ask' mode; 'explain' (translate and simplify) is the default.
+const buildStuckPrompt = (options) => build({ mode: 'ask', ...options });
 
 const problem = { url: 'https://codeforces.com/problemset/problem/4/A', id: '4A', name: 'Watermelon', rating: 800 };
 
@@ -21,22 +24,49 @@ test('prompt is written in the requested language and falls back to English', ()
   assert.equal(buildStuckPrompt({ language: 'fr', ...problem }), buildStuckPrompt({ language: 'en', ...problem }));
 });
 
-test('prompt keeps the TL;DR skeleton, never guesses the statement and stays short', () => {
-  for (const language of ['pt', 'en', 'es']) assert.ok(buildStuckPrompt({ language, ...problem }).length < 800, language);
+test('tutoring prompt never guesses the statement and stays short', () => {
+  for (const language of ['pt', 'en', 'es']) assert.ok(buildStuckPrompt({ language, ...problem }).length < 600, language);
   const en = buildStuckPrompt({ language: 'en', ...problem });
   assert.match(en, /web search/);
   assert.match(en, /full statement/);
-  assert.match(en, /sample test cases from the statement, input and output/);
-  assert.match(buildStuckPrompt({ language: 'pt', ...problem }), /exemplos de teste do enunciado/);
-  assert.match(buildStuckPrompt({ language: 'es', ...problem }), /ejemplos de prueba del enunciado/);
+  assert.doesNotMatch(en, /sample test cases|Summarize/);
   assert.match(en, /paste it/);
   assert.match(en, /Don't guess/);
-  assert.match(en, /keep asking/);
   assert.match(en, /ask what my doubt about the problem is and wait for my answer/i);
   assert.doesNotMatch(en, /one question at a time/i);
   assert.match(buildStuckPrompt({ language: 'pt', ...problem }), /qual é a minha dúvida sobre o problema/);
   assert.match(buildStuckPrompt({ language: 'es', ...problem }), /cuál es mi duda sobre el problema/);
   assert.doesNotMatch(en, /handle/i);
+});
+
+test('modes: explain is the default and tutoring is the second one', () => {
+  assert.deepEqual(STUCK_MODES, ['explain', 'ask']);
+  for (const language of ['pt', 'en', 'es']) {
+    assert.equal(build({ language, ...problem }), build({ language, mode: 'explain', ...problem }));
+    assert.notEqual(build({ language, mode: 'explain', ...problem }), build({ language, mode: 'ask', ...problem }));
+  }
+  assert.equal(build({ language: 'en', mode: 'nope', ...problem }), build({ language: 'en', mode: 'explain', ...problem }));
+});
+
+test('explain prompt translates and simplifies without touching numbers, samples or the solution', () => {
+  const en = build({ language: 'en', mode: 'explain', ...problem });
+  assert.match(en, /simple, controlled technical English/);
+  assert.match(en, /Context, Input, Output, Constraints, Examples/);
+  assert.match(en, /Copy numbers, constraints, variable names and examples exactly/);
+  assert.match(en, /No solution hint, no algorithm name, no code/);
+  assert.match(en, /ask what my doubt is/i);
+  const pt = build({ language: 'pt', mode: 'explain', ...problem });
+  assert.match(pt, /Traduza o enunciado para português/);
+  assert.match(pt, /Contexto, Entrada, Saída, Restrições, Exemplos/);
+  assert.match(pt, /exatamente como estão/);
+  const es = build({ language: 'es', mode: 'explain', ...problem });
+  assert.match(es, /Traduce el enunciado al español/);
+  assert.match(es, /Contexto, Entrada, Salida, Restricciones, Ejemplos/);
+  for (const language of ['pt', 'en', 'es']) {
+    const text = build({ language, mode: 'explain', ...problem });
+    assert.ok(text.includes(problem.url) && text.includes('Watermelon'));
+    assert.ok(text.length < 800, language);
+  }
 });
 
 test('prompt does not hand out the answer', () => {
@@ -79,5 +109,5 @@ test('every language has the Stuck? copy', async () => {
   globalThis.localStorage = { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) };
   const { COPY } = await import('../js/i18n.js');
   assert.deepEqual([COPY.pt.stuck, COPY.en.stuck, COPY.es.stuck], ['Travou?', 'Stuck?', '¿Te trabaste?']);
-  for (const copy of Object.values(COPY)) assert.ok(copy.stuckHeader && copy.stuckCopy && copy.stuckCopied);
+  for (const copy of Object.values(COPY)) assert.ok(copy.stuckHeader && copy.stuckCopy && copy.stuckCopied && copy.stuckModeExplain && copy.stuckModeAsk);
 });

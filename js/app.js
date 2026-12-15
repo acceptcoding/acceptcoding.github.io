@@ -1,5 +1,5 @@
 import * as core from '../core.js?v=ladder-v17-feature-wave';
-import { COPY } from './i18n.js?v=ui-polish-34';
+import { COPY } from './i18n.js?v=ui-polish-35';
 import { userInfo, userStatus, problemUrl } from './codeforces.js?v=ui-polish-29';
 import { readLocal, writeLocal } from './storage.js?v=storage-v1';
 import { createLadderRepository } from './ladder-repository.js?v=ladder-repository-v1';
@@ -585,8 +585,8 @@ function headerLabel(full, short) {
   return cell;
 }
 function stuckId(problem) { return `${problem.contestId ?? problem.id}${problem.index}`; }
-function stuckPromptFor(problem) {
-  return buildStuckPrompt({ language: currentLanguage(), url: problemUrl(problem), id: stuckId(problem), name: problem.name });
+function stuckPromptFor(problem, mode) {
+  return buildStuckPrompt({ language: currentLanguage(), url: problemUrl(problem), id: stuckId(problem), name: problem.name, mode });
 }
 const stuckMenus = createStuckMenus(document, {
   get label() { return t('stuck'); },
@@ -596,7 +596,8 @@ const stuckMenus = createStuckMenus(document, {
   get newTabLabel() { return t('externalLinkHint'); },
   problemId: stuckId,
   menuTitle: (problem) => `${stuckId(problem)} · ${problem.name}`,
-  links: (problem) => chatbotLinks(stuckPromptFor(problem)),
+  get modes() { return [{ id: 'explain', label: t('stuckModeExplain') }, { id: 'ask', label: t('stuckModeAsk') }]; },
+  links: (problem, mode) => chatbotLinks(stuckPromptFor(problem, mode)),
   prompt: stuckPromptFor,
   copy: (text) => copyText(text),
 });

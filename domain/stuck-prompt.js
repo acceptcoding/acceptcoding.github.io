@@ -15,52 +15,84 @@ function cleanName(name) {
   return String(name ?? '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, MAX_NAME_LENGTH);
 }
 
-const TEMPLATES = Object.freeze({
+/** Prompt modes: "explain" translates and simplifies the statement, "ask" starts a tutoring chat. */
+export const STUCK_MODES = Object.freeze(['explain', 'ask']);
+
+const OPENING = Object.freeze({
   pt: ({ url, id, name }) => [
     `Abra ${url} com busca na web e leia o enunciado inteiro. Se não abrir, avise e peça que eu cole o texto. Não invente.`,
     `Problema ${id}: ${name}.`,
-    '',
-    'Faça:',
-    '1. Resuma em até 3 linhas.',
-    '2. Copie os exemplos de teste do enunciado, entrada e saída, como estão.',
-    '3. Liste o que só aparece lendo o enunciado: restrições, casos de borda, pegadinhas.',
-    '4. Aja como tutor socrático. Pergunte qual é a minha dúvida sobre o problema e espere minha resposta. Sem resposta pronta, sem nome de algoritmo, sem código. Dica maior só se eu pedir.',
-    '5. Diga que posso continuar perguntando aqui.',
-    '',
-    'Resposta curta e seca. Frases curtas. Sem elogio, sem enrolação, sem explicar o básico. Não presuma meu nível.',
-  ].join('\n'),
+  ],
   en: ({ url, id, name }) => [
     `Open ${url} with web search and read the full statement. If it won't open, say so and ask me to paste it. Don't guess.`,
     `Problem ${id}: ${name}.`,
-    '',
-    'Do this:',
-    '1. Summarize in 3 lines max.',
-    '2. Copy the sample test cases from the statement, input and output, as written.',
-    '3. List what only the full statement gives: constraints, edge cases, traps.',
-    '4. Act as a Socratic tutor. Ask what my doubt about the problem is and wait for my answer. No ready answer, no algorithm name, no code. Bigger hint only if I ask.',
-    '5. Say I can keep asking here.',
-    '',
-    "Short, blunt answers. Short sentences. No praise, no filler, no basics. Don't assume my level.",
-  ].join('\n'),
+  ],
   es: ({ url, id, name }) => [
     `Abre ${url} con búsqueda web y lee el enunciado completo. Si no abre, avisa y pídeme que pegue el texto. No inventes.`,
     `Problema ${id}: ${name}.`,
-    '',
-    'Haz esto:',
-    '1. Resume en 3 líneas como máximo.',
-    '2. Copia los ejemplos de prueba del enunciado, entrada y salida, tal cual.',
-    '3. Lista lo que solo da el enunciado completo: restricciones, casos límite, trampas.',
-    '4. Actúa como tutor socrático. Pregunta cuál es mi duda sobre el problema y espera mi respuesta. Sin respuesta lista, sin nombre de algoritmo, sin código. Pista mayor solo si la pido.',
-    '5. Di que puedo seguir preguntando aquí.',
-    '',
-    'Respuestas cortas y secas. Frases cortas. Sin elogios, sin relleno, sin explicar lo básico. No supongas mi nivel.',
-  ].join('\n'),
+  ],
 });
 
-/** Prompt text in the UI language (pt, en or es; anything else is English). */
-export function buildStuckPrompt({ language, url, id, name }) {
-  const template = TEMPLATES[language] ?? TEMPLATES.en;
-  return template({ url, id, name: cleanName(name) });
+const BODY = Object.freeze({
+  explain: Object.freeze({
+    pt: [
+      '',
+      'Traduza o enunciado para português e reescreva em linguagem técnica simples:',
+      '- Frases curtas, uma ideia por frase.',
+      '- Uma palavra para cada conceito. Termo em inglês entre parênteses na primeira vez.',
+      'Seções: Contexto, Entrada, Saída, Restrições, Exemplos.',
+      'Copie números, restrições, nomes de variáveis e exemplos exatamente como estão.',
+      'Sem dica de solução, sem nome de algoritmo, sem código.',
+      'No fim, pergunte qual é a minha dúvida e espere minha resposta.',
+    ],
+    en: [
+      '',
+      'Rewrite the statement in simple, controlled technical English:',
+      '- Short sentences, one idea each.',
+      '- One word per concept. Define each technical term once.',
+      'Sections: Context, Input, Output, Constraints, Examples.',
+      'Copy numbers, constraints, variable names and examples exactly as written.',
+      'No solution hint, no algorithm name, no code.',
+      'At the end, ask what my doubt is and wait for my answer.',
+    ],
+    es: [
+      '',
+      'Traduce el enunciado al español y reescríbelo en lenguaje técnico simple:',
+      '- Frases cortas, una idea por frase.',
+      '- Una palabra por concepto. Término en inglés entre paréntesis la primera vez.',
+      'Secciones: Contexto, Entrada, Salida, Restricciones, Ejemplos.',
+      'Copia números, restricciones, nombres de variables y ejemplos tal cual.',
+      'Sin pista de solución, sin nombre de algoritmo, sin código.',
+      'Al final, pregunta cuál es mi duda y espera mi respuesta.',
+    ],
+  }),
+  ask: Object.freeze({
+    pt: [
+      '',
+      'Aja como tutor socrático. Pergunte qual é a minha dúvida sobre o problema e espere minha resposta. Sem resposta pronta, sem nome de algoritmo, sem código. Dica maior só se eu pedir.',
+      '',
+      'Resposta curta e seca. Frases curtas. Sem elogio, sem enrolação, sem explicar o básico. Não presuma meu nível.',
+    ],
+    en: [
+      '',
+      'Act as a Socratic tutor. Ask what my doubt about the problem is and wait for my answer. No ready answer, no algorithm name, no code. Bigger hint only if I ask.',
+      '',
+      "Short, blunt answers. Short sentences. No praise, no filler, no basics. Don't assume my level.",
+    ],
+    es: [
+      '',
+      'Actúa como tutor socrático. Pregunta cuál es mi duda sobre el problema y espera mi respuesta. Sin respuesta lista, sin nombre de algoritmo, sin código. Pista mayor solo si la pido.',
+      '',
+      'Respuestas cortas y secas. Frases cortas. Sin elogios, sin relleno, sin explicar lo básico. No supongas mi nivel.',
+    ],
+  }),
+});
+
+/** Prompt text in the UI language (pt, en or es; anything else is English) and mode (explain by default). */
+export function buildStuckPrompt({ language, url, id, name, mode = 'explain' }) {
+  const lang = OPENING[language] ? language : 'en';
+  const body = BODY[STUCK_MODES.includes(mode) ? mode : 'explain'][lang];
+  return [...OPENING[lang]({ url, id, name: cleanName(name) }), ...body].join('\n');
 }
 
 /** One plain https link per chatbot, with the prompt URL-encoded in `q`. */

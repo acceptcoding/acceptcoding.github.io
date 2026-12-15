@@ -972,3 +972,12 @@ h1, h2, h3, .home-intro h1 { letter-spacing: -.012em; }
 /* Copy-link feedback never wraps, so the button keeps its height */
 .share-button, .share-button span { white-space: nowrap; }
 .daily-shell .share-button { min-width: 9.5em; }
+
+/* Help menu: what to ask for (shared by every row) */
+.stuck-mode { justify-content: flex-start; gap: 10px; font-size: 14.5px; font-weight: 500; }
+.stuck-mode::after { display: none; }
+.stuck-mode::before { content: ''; flex: none; width: 14px; height: 14px; border: 2px solid var(--muted); border-radius: 50%; }
+.stuck-mode[aria-checked='true'] { color: var(--accent); font-weight: 700; }
+.stuck-mode[aria-checked='true']::before { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 0 36%, transparent 40%); }
+.stuck-mode + a.stuck-item { margin-top: 0; }
+.stuck-mode:nth-of-type(2) { margin-bottom: 4px; padding-bottom: 6px; border-bottom: 1px solid var(--line); border-radius: 8px 8px 0 0; }

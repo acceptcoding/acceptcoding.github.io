@@ -18,8 +18,9 @@ function button(doc, className) {
  * is open at a time; Esc or a click elsewhere closes it and gives focus back.
  */
 export function createStuckMenus(doc, help) {
-  let open = null; // { trigger, menu, cell, reset }
+  let open = null; // { trigger, menu, cell, reset, paint }
   let serial = 0;
+  let mode = help.modes[0].id; // shared by every row; kept while the page lives
 
   function close({ restoreFocus = false } = {}) {
     if (!open) return;
@@ -33,7 +34,7 @@ export function createStuckMenus(doc, help) {
   }
 
   function items() {
-    return open ? Array.from(open.menu.children).filter((child) => child.getAttribute('role') === 'menuitem') : [];
+    return open ? Array.from(open.menu.children).filter((child) => /^menuitem/.test(child.getAttribute('role') ?? '')) : [];
   }
 
   doc.addEventListener?.('click', (event) => {
@@ -80,16 +81,32 @@ export function createStuckMenus(doc, help) {
       title.setAttribute('aria-hidden', 'true');
       menu.append(title);
 
-      for (const bot of help.links(problem)) {
+      const modeButtons = help.modes.map(({ id: modeId, label }) => {
+        const choice = button(doc, 'stuck-item stuck-mode');
+        choice.setAttribute('role', 'menuitemradio');
+        choice.textContent = label;
+        choice.addEventListener('click', () => { mode = modeId; paint(); });
+        menu.append(choice);
+        return { modeId, choice };
+      });
+
+      const linkNodes = help.links(problem, mode).map((bot) => {
         const link = element(doc, 'a', 'stuck-item', bot.label);
-        link.href = bot.href;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         link.setAttribute('role', 'menuitem');
         link.append(element(doc, 'span', 'sr-only', help.newTabLabel));
         link.addEventListener('click', () => close());
         menu.append(link);
+        return link;
+      });
+
+      // Reflects the shared mode on the radios and on every chatbot link of this row.
+      function paint() {
+        for (const { modeId, choice } of modeButtons) choice.setAttribute('aria-checked', String(modeId === mode));
+        help.links(problem, mode).forEach((bot, index) => { linkNodes[index].href = bot.href; });
       }
+      paint();
 
       const copy = button(doc, 'stuck-item stuck-copy');
       copy.setAttribute('role', 'menuitem');
@@ -102,7 +119,7 @@ export function createStuckMenus(doc, help) {
       copy.addEventListener('click', async () => {
         globalThis.clearTimeout?.(resetTimer);
         try {
-          await help.copy(help.prompt(problem));
+          await help.copy(help.prompt(problem, mode));
         } catch {
           copyText.textContent = help.copyFailedLabel;
           return;
@@ -121,6 +138,7 @@ export function createStuckMenus(doc, help) {
         trigger.setAttribute('aria-expanded', 'true');
         const below = (trigger.getBoundingClientRect?.().bottom ?? 0) + (menu.offsetHeight ?? 0);
         if (below > (globalThis.innerHeight ?? Infinity)) menu.classList?.add?.('is-up');
+        paint();
         open = { trigger, menu, cell, reset };
         items()[0]?.focus?.();
       });

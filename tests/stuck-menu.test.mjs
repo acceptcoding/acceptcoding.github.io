@@ -40,12 +40,13 @@ const help = {
   newTabLabel: 'opens in a new tab',
   problemId: (problem) => problem.id,
   menuTitle: (problem) => `${problem.id} · ${problem.name}`,
-  links: (problem) => [
-    { id: 'chatgpt', label: 'ChatGPT', href: `https://chatgpt.com/?q=${problem.id}` },
-    { id: 'claude', label: 'Claude', href: `https://claude.ai/new?q=${problem.id}` },
-    { id: 'grok', label: 'Grok', href: `https://grok.com/?q=${problem.id}` },
+  modes: [{ id: 'explain', label: 'Understand the statement' }, { id: 'ask', label: 'Ask a question' }],
+  links: (problem, mode) => [
+    { id: 'chatgpt', label: 'ChatGPT', href: `https://chatgpt.com/?q=${problem.id}:${mode}` },
+    { id: 'claude', label: 'Claude', href: `https://claude.ai/new?q=${problem.id}:${mode}` },
+    { id: 'grok', label: 'Grok', href: `https://grok.com/?q=${problem.id}:${mode}` },
   ],
-  prompt: (problem) => `prompt for ${problem.id}`,
+  prompt: (problem, mode) => `prompt for ${problem.id} (${mode})`,
   copy: () => Promise.resolve(),
 };
 
@@ -55,8 +56,8 @@ function build(overrides = {}) {
   const cells = problems.map((problem) => menus.cell(problem));
   const parts = cells.map((cell) => {
     const [trigger, menu] = cell.children;
-    const [title, chatgpt, claude, grok, copy] = menu.children;
-    return { cell, trigger, menu, title, chatgpt, claude, grok, copy };
+    const [title, explain, ask, chatgpt, claude, grok, copy] = menu.children;
+    return { cell, trigger, menu, title, explain, ask, chatgpt, claude, grok, copy };
   });
   return { doc, menus, parts };
 }
@@ -76,12 +77,16 @@ test('each row gets a cell with one icon button and a hidden vertical menu', () 
   assert.equal(first.menu.attributes.role, 'menu');
   assert.equal(first.title.textContent, '1A · First');
   assert.deepEqual([first.chatgpt, first.claude, first.grok].map((link) => [link.tagName, link.textContent, link.href, link.target, link.rel, link.attributes.role, link.children[0].textContent]), [
-    ['a', 'ChatGPT', 'https://chatgpt.com/?q=1A', '_blank', 'noopener noreferrer', 'menuitem', 'opens in a new tab'],
-    ['a', 'Claude', 'https://claude.ai/new?q=1A', '_blank', 'noopener noreferrer', 'menuitem', 'opens in a new tab'],
-    ['a', 'Grok', 'https://grok.com/?q=1A', '_blank', 'noopener noreferrer', 'menuitem', 'opens in a new tab'],
+    ['a', 'ChatGPT', 'https://chatgpt.com/?q=1A:explain', '_blank', 'noopener noreferrer', 'menuitem', 'opens in a new tab'],
+    ['a', 'Claude', 'https://claude.ai/new?q=1A:explain', '_blank', 'noopener noreferrer', 'menuitem', 'opens in a new tab'],
+    ['a', 'Grok', 'https://grok.com/?q=1A:explain', '_blank', 'noopener noreferrer', 'menuitem', 'opens in a new tab'],
   ]);
   assert.equal(first.copy.attributes.role, 'menuitem');
   assert.equal(first.copy.children[1].textContent, 'Copy text');
+  assert.deepEqual([first.explain, first.ask].map((mode) => [mode.tagName, mode.textContent, mode.attributes.role, mode.attributes['aria-checked']]), [
+    ['button', 'Understand the statement', 'menuitemradio', 'true'],
+    ['button', 'Ask a question', 'menuitemradio', 'false'],
+  ]);
 });
 
 test('the icon opens its menu and focuses the first item; pressing it again closes and keeps focus', () => {
@@ -89,7 +94,7 @@ test('the icon opens its menu and focuses the first item; pressing it again clos
   first.trigger.listeners.click();
   assert.equal(first.menu.hidden, false);
   assert.equal(first.trigger.attributes['aria-expanded'], 'true');
-  assert.equal(first.chatgpt.focused, 1);
+  assert.equal(first.explain.focused, 1);
   first.trigger.listeners.click();
   assert.equal(first.menu.hidden, true);
   assert.equal(first.trigger.attributes['aria-expanded'], 'false');
@@ -124,11 +129,11 @@ test('arrow keys move through the items and wrap', () => {
   first.trigger.listeners.click();
   const key = (name) => doc.listeners.keydown({ key: name, preventDefault() {} });
   key('ArrowDown');
-  assert.equal(doc.activeElement, first.claude);
+  assert.equal(doc.activeElement, first.ask);
   key('ArrowUp'); key('ArrowUp');
   assert.equal(doc.activeElement, first.copy);
   key('ArrowDown');
-  assert.equal(doc.activeElement, first.chatgpt);
+  assert.equal(doc.activeElement, first.explain);
 });
 
 test('picking a chatbot closes the menu', () => {
@@ -168,7 +173,7 @@ test('Copy text copies the prompt of its own problem and confirms it on the item
   const { parts: [, second] } = build({ copy: (text) => { copied.push(text); return Promise.resolve(); } });
   second.trigger.listeners.click();
   await second.copy.listeners.click();
-  assert.deepEqual(copied, ['prompt for 2B']);
+  assert.deepEqual(copied, ['prompt for 2B (explain)']);
   assert.equal(second.copy.children[1].textContent, 'Copied!');
 });
 
@@ -185,4 +190,30 @@ test('closing resets the copy label', async () => {
   await first.copy.listeners.click();
   menus.closeAll();
   assert.equal(first.copy.children[1].textContent, 'Copy text');
+});
+
+test('choosing Ask a question switches the links and the copied prompt and keeps the menu open', async () => {
+  const copied = [];
+  const { parts: [first] } = build({ copy: (text) => { copied.push(text); return Promise.resolve(); } });
+  first.trigger.listeners.click();
+  first.ask.listeners.click();
+  assert.equal(first.menu.hidden, false);
+  assert.equal(first.ask.attributes['aria-checked'], 'true');
+  assert.equal(first.explain.attributes['aria-checked'], 'false');
+  assert.equal(first.chatgpt.href, 'https://chatgpt.com/?q=1A:ask');
+  assert.equal(first.grok.href, 'https://grok.com/?q=1A:ask');
+  await first.copy.listeners.click();
+  assert.deepEqual(copied, ['prompt for 1A (ask)']);
+  first.explain.listeners.click();
+  assert.equal(first.claude.href, 'https://claude.ai/new?q=1A:explain');
+});
+
+test('the chosen mode is shared by every row and survives closing the menu', () => {
+  const { parts: [first, second] } = build();
+  first.trigger.listeners.click();
+  first.ask.listeners.click();
+  second.trigger.listeners.click();
+  assert.equal(second.ask.attributes['aria-checked'], 'true');
+  assert.equal(second.chatgpt.href, 'https://chatgpt.com/?q=2B:ask');
+  assert.equal(first.explain.attributes['aria-checked'], 'false');
 });

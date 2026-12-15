@@ -389,7 +389,7 @@ test('both pages use a progressive first-paint shell and pre-paint theme bootstr
     assert.match(page, /localStorage\.getItem\('accept-theme'\)/);
     assert.doesNotMatch(app, /prefers-color-scheme: dark/);
     assert.match(page, /language-pending \.theme-current-icon\{visibility:hidden\}/);
-    assert.match(page, /<link rel="stylesheet" href="styles\.css\?v=ui-polish-60">/);
+    assert.match(page, /<link rel="stylesheet" href="styles\.css\?v=ui-polish-61">/);
     assert.doesNotMatch(page, /body\s*\{[^}]*?(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0)/);
     assert.ok(page.includes('rel="preload" href="assets/fonts/roboto-flex/roboto-flex-latin-ext.woff2"'));
   }
@@ -399,11 +399,11 @@ test('both pages use a progressive first-paint shell and pre-paint theme bootstr
 
 test('all routes invalidate module cache and identify the guide before first paint', () => {
   for (const page of [html, previous, howTo]) {
-    assert.match(page, /<script type="module" src="js\/app\.js\?v=ladder-v29-stuck-help"><\/script>/);
+    assert.match(page, /<script type="module" src="js\/app\.js\?v=ladder-v30-stuck-modes"><\/script>/);
     assert.match(page, /document\.title='ACCEPT Coding Club'/);
   }
     assert.match(app, /core\.js\?v=ladder-v17-feature-wave/);
-  assert.match(app, /i18n\.js\?v=ui-polish-34/);
+  assert.match(app, /i18n\.js\?v=ui-polish-35/);
   assert.match(app, /codeforces\.js\?v=ui-polish-29/);
   assert.doesNotMatch(`${html}${previous}${howTo}`, /h\?'How to use ACCEPT\?'/);
 });
