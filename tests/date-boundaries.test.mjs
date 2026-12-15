@@ -67,7 +67,6 @@ test('ladder repository validates dates, prefers cache, and uses bundled data', 
     writeSessionValue() { throw new Error('cache should not be rewritten'); },
   });
   assert.deepEqual(await cachedRepository.resolve('2026-09-09', today), ladder);
-  assert.match(codeforces, /if \(!isSelectableDate\(date, today\)\) return Promise\.reject/);
 });
 
 test('ladder repository keeps canonical history ahead of cache', async () => {

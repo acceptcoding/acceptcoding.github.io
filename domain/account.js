@@ -163,10 +163,6 @@ export function mergeKnownActivity(cache = {}, handle, activity = {}) {
   return result;
 }
 
-export function mergeKnownSolved(cache = {}, handle, ids = []) {
-  return mergeKnownActivity(cache, handle, { accepted: ids });
-}
-
 export function activityFromSubmissions(submissions = []) {
   const accepted = new Set();
   const unsuccessful = new Set();

@@ -17,8 +17,6 @@ export function isEligibleProblem(problem) {
   return usable(id) && Number.isInteger(numericContestId) && numericContestId >= MIN_CONTEST_ID && usable(problem?.index) && usable(problem?.name) && typeof problem?.rating === 'number' && Number.isFinite(problem.rating) && problem.type === 'PROGRAMMING' && !(Array.isArray(problem.tags) ? problem.tags : []).some(excludedTag) && !EXCLUDED_PROBLEM_ID_SET.has(stableId) && !EXCLUDED_CONTEST_ID_SET.has(String(id));
 }
 export function filterEligibleProblems(problems) { return (Array.isArray(problems) ? problems : []).filter(isEligibleProblem); }
-export const isEligibleContest = isEligibleProblem;
-export const filterEligibleContests = filterEligibleProblems;
 // Codeforces rank colors: gray <1200, green 1200, cyan 1400, blue 1600,
 // violet 1900, orange 2100, red 2400, legendary red 3000.
 export function codeforcesRatingCategory(rating) { const value = Number(rating); if (!Number.isFinite(value)) return 'unknown'; if (value < 1200) return 'newbie'; if (value < 1400) return 'pupil'; if (value < 1600) return 'specialist'; if (value < 1900) return 'expert'; if (value < 2100) return 'candidate'; if (value < 2400) return 'master'; if (value < 3000) return 'grandmaster'; return 'legendary'; }

@@ -1,5 +1,3 @@
-import { isSelectableDate, localDayBounds } from '../domain/dates.js';
-
 const API = 'https://codeforces.com/api/';
 export const API_TIMEOUT_MS = 8000;
 export const API_MIN_INTERVAL_MS = 2000;
@@ -37,27 +35,6 @@ async function call(method, params = {}) {
     throw error;
   }
   return data.result;
-}
-let problemsetPromise;
-export function problemsetProblems() {
-  if (!problemsetPromise) {
-    problemsetPromise = call('problemset.problems').then(result => result.problems || []).catch((error) => {
-      problemsetPromise = undefined;
-      throw error;
-    });
-  }
-  return problemsetPromise;
-}
-let contestsPromise;
-export function contestsBefore(date, today) {
-  if (!isSelectableDate(date, today)) return Promise.reject(new RangeError('Illegal ACCEPT training date'));
-  if (!contestsPromise) {
-    contestsPromise = call('contest.list', { gym: 'false' }).catch((error) => {
-      contestsPromise = undefined;
-      throw error;
-    });
-  }
-  return contestsPromise.then(list => list.filter(c => c.startTimeSeconds && c.startTimeSeconds < localDayBounds(date).end / 1000));
 }
 export function userInfo(handle) { return call('user.info', { handles: handle }); }
 export async function userStatus(handle, { beforeSeconds = 0 } = {}) {

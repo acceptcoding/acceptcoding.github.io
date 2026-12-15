@@ -9,7 +9,7 @@ const required = [
   'domain/config.js', 'domain/dates.js', 'domain/problems.js', 'domain/selector.js',
   'domain/history.js', 'domain/account.js', 'domain/url-state.js',
   'application/session.js', 'application/controller.js', 'application/view-model.js', 'application/account-view-model.js', 'application/account-sync.js',
-  'js/routes.js', 'js/share.js',
+  'js/routes.js', 'js/share-policy.js',
   'pt/index.html', 'pt/daily/index.html', 'pt/challenges/index.html', 'pt/previous/index.html',
   'en/index.html', 'en/daily/index.html', 'en/challenges/index.html', 'en/previous/index.html',
   'es/index.html', 'es/daily/index.html', 'es/challenges/index.html', 'es/previous/index.html', '404.html',
@@ -61,7 +61,7 @@ for (const path of [
   'core.js',
   'domain/config.js', 'domain/dates.js', 'domain/problems.js', 'domain/selector.js', 'domain/history.js', 'domain/account.js', 'domain/calendar.js', 'domain/url-state.js',
   'application/language-policy.js', 'application/session.js', 'application/controller.js', 'application/view-model.js', 'application/account-view-model.js', 'application/account-sync.js', 'application/navigation.js', 'application/preferences.js', 'application/share.js',
-  'js/app.js', 'js/codeforces.js', 'js/i18n.js', 'js/storage.js', 'js/ladder-repository.js', 'js/persistence.js', 'js/routes.js', 'js/share.js', 'js/share-policy.js',
+  'js/app.js', 'js/codeforces.js', 'js/i18n.js', 'js/storage.js', 'js/ladder-repository.js', 'js/persistence.js', 'js/routes.js', 'js/share-policy.js',
 ]) moduleEntries.add(path);
 
 const syntaxFiles = new Set();

@@ -135,11 +135,3 @@ export function createFormKeyboardWiring({ roots, selectors = {}, callbacks = {}
   wiredRoots.set(form, record);
   return record;
 }
-
-export function disconnectFormKeyboardWiring(root) {
-  const record = wiredRoots.get(root);
-  if (!record) return false;
-  record.disconnect();
-  wiredRoots.delete(root);
-  return true;
-}

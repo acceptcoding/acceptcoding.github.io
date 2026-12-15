@@ -80,16 +80,12 @@ export const SLOT_DIFFICULTY_WINDOWS = Object.freeze([
   Object.freeze([2400, 2600]), Object.freeze([2700, 2900]), Object.freeze([3000, 3200]),
   Object.freeze([3300, 3500]),
 ]);
-export const SLOT_RATING_WINDOWS = SLOT_DIFFICULTY_WINDOWS;
-export const DIFFICULTY_WINDOWS = SLOT_DIFFICULTY_WINDOWS;
 export const ADJACENT_DELTA_RANGES = Object.freeze([
   Object.freeze([100, 200]), Object.freeze([100, 200]), Object.freeze([100, 200]),
   Object.freeze([100, 200]), Object.freeze([100, 200]), Object.freeze([100, 200]),
   Object.freeze([200, 300]), Object.freeze([200, 300]), Object.freeze([200, 400]),
   Object.freeze([200, 400]), Object.freeze([200, 500]), Object.freeze([200, 500]),
 ]);
-export const DIFFICULTY_DELTA_RANGES = ADJACENT_DELTA_RANGES;
-export const DELTA_RANGES = ADJACENT_DELTA_RANGES;
 
 export const SELECTION_RULES = Object.freeze({
   ladderSize: 'hard', ratingOrder: 'hard', exactBucketCapacity: 'hard', distinctStableIds: 'hard',
@@ -122,12 +118,10 @@ export function slotWindowPenalty(rating, position) {
   if (!Number.isInteger(position) || position < 0 || position >= LADDER_SIZE) throw new Error('Invalid slot preference position');
   return softIntervalPenalty(rating, SLOT_DIFFICULTY_WINDOWS[position], SLOT_OUTSIDE_WEIGHT);
 }
-export const slotPreferencePenalty = slotWindowPenalty;
 export function deltaPreferencePenalty(delta, transition) {
   if (!Number.isInteger(transition) || transition < 0 || transition >= LADDER_SIZE - 1) throw new Error('Invalid delta preference transition');
   return softIntervalPenalty(delta, ADJACENT_DELTA_RANGES[transition], DELTA_OUTSIDE_WEIGHT);
 }
-export const adjacentDeltaPenalty = deltaPreferencePenalty;
 
 function targetDistancePenalty(rating, target) {
   if (typeof rating !== 'number' || !Number.isFinite(rating) || typeof target !== 'number' || !Number.isFinite(target)) throw new Error('Invalid rating target');
@@ -186,7 +180,6 @@ export async function buildJ13Targets(buckets, date, salt = SITE_SALT) {
 }
 
 // Keep earlier helper names source-compatible for existing callers.
-export const buildDivisionAwareTargets = buildJ13Targets;
 export const buildJ4Targets = buildJ13Targets;
 
 function stateKey(bucketIndex, runLength) { return `${bucketIndex}:${runLength}`; }
@@ -323,7 +316,6 @@ export function ladderDiagnostics(ladder) {
   }));
   return { windows, globalQTransitionGaps };
 }
-export const diagnoseLadder = ladderDiagnostics;
 
 export function visibleProblems(ladder, { level = 'newbie', view = VIEW_PROVENANCE.WINDOW } = {}) {
   if (!Array.isArray(ladder)) return [];

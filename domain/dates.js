@@ -49,7 +49,6 @@ export function submissionDayBounds(date) {
     end: new Date(year, month - 1, day + 1).getTime(),
   };
 }
-export function dayWindow(date) { const { start, end } = localDayBounds(date); return [start, end]; }
 export function shiftDate(date, amount) { const shifted = new Date(dateParts(date).timestamp); shifted.setUTCDate(shifted.getUTCDate() + amount); return shifted.toISOString().slice(0, 10); }
 export function sundayStart(date) { const day = new Date(`${date}T12:00:00Z`).getUTCDay(); return shiftDate(date, -day); }
 export function weekNavigationTarget(date, direction, today = todayAtLocal()) {
