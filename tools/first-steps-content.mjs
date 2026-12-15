@@ -1,3 +1,5 @@
+import { MAP_TITLE, STEP_DIAGRAM, STEP_KEYS, diagram, errorCards, icon, summary } from './first-steps-art.mjs';
+
 // Content of the "First steps" page. Written as a draft for a teacher to review:
 // short sentences, one idea per sentence, literal meaning, numbered steps.
 // Code is shared by every language; only the text around it is translated.
@@ -145,7 +147,7 @@ export const FIRST_STEPS = Object.freeze({
         'Teste valores que não cabem em 32 bits.',
         'Com vários casos por execução, repita o mesmo exemplo duas vezes seguidas. Se a segunda resposta mudar, uma variável não foi reiniciada.',
         'Se a história é longa, procure a tarefa real. Muitas vezes ela está na última frase.'] },
-      { h: '7. Quando der erro', ul: [
+      { h: '7. Quando der erro', cards: true, ul: [
         'Wrong answer no teste 1: compare a sua saída com o exemplo do enunciado.',
         'Time limit exceeded: o programa é lento. Volte aos limites.',
         'Runtime error: quase sempre é a leitura da entrada.',
@@ -191,7 +193,7 @@ export const FIRST_STEPS = Object.freeze({
         'Test values that do not fit in 32 bits.',
         'With many cases in one run, repeat the same sample twice in a row. If the second answer changes, a variable was not reset.',
         'If the story is long, look for the real task. Often it is in the last sentence.'] },
-      { h: '7. When it fails', ul: [
+      { h: '7. When it fails', cards: true, ul: [
         'Wrong answer on test 1: compare your output with the sample in the statement.',
         'Time limit exceeded: the program is slow. Go back to the limits.',
         'Runtime error: it is almost always reading the input.',
@@ -237,7 +239,7 @@ export const FIRST_STEPS = Object.freeze({
         'Prueba valores que no caben en 32 bits.',
         'Con varios casos por ejecución, repite el mismo ejemplo dos veces seguidas. Si la segunda respuesta cambia, una variable no se reinició.',
         'Si la historia es larga, busca la tarea real. Muchas veces está en la última frase.'] },
-      { h: '7. Cuando falla', ul: [
+      { h: '7. Cuando falla', cards: true, ul: [
         'Wrong answer en la prueba 1: compara tu salida con el ejemplo del enunciado.',
         'Time limit exceeded: el programa es lento. Vuelve a los límites.',
         'Runtime error: casi siempre es la lectura de la entrada.',
@@ -349,9 +351,12 @@ function tabsBlock(prefix, programs, labels) {
 }
 
 function stepHtml(step, labels, number, language) {
-  const parts = [`<h2>${number}. ${escapeHtml(step.h.replace(/^\d+\.\s*/, ''))}</h2>`];
+  const key = STEP_KEYS[number - 1];
+  const parts = [`<h2 id="fs-step-${number}">${icon(key)}<span class="fs-num">${number}.</span> ${escapeHtml(step.h.replace(/^\d+\.\s*/, ''))}</h2>`, `<p class="fs-tl">${escapeHtml(summary(language, number - 1))}</p>`];
+  if (STEP_DIAGRAM[key]) parts.push(diagram(STEP_DIAGRAM[key], language));
   for (const text of step.p ?? []) parts.push(`<p>${escapeHtml(text)}</p>`);
-  if (step.ul) parts.push(`<ul>${step.ul.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`);
+  if (step.cards) parts.push(errorCards(step.ul.map(escapeHtml)));
+  else if (step.ul) parts.push(`<ul${key === 'before' ? ' class="fs-checks"' : ''}>${step.ul.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`);
   if (step.sample) {
     parts.push(`<div class="fs-io">${codeBlock(labels.input, SAMPLE_INPUT, `${labels.example}: ${labels.input}`)}${codeBlock(labels.output, SAMPLE_OUTPUT, `${labels.example}: ${labels.output}`)}</div>`);
     parts.push(`${tabsBlock('main', SAMPLE_PROGRAMS, labels)}<p class="fs-java-note">${escapeHtml(labels.javaNote)}</p>`);
@@ -365,7 +370,7 @@ function stepHtml(step, labels, number, language) {
     const [a, b] = step.limits.head;
     parts.push(`<table class="fs-limits"><thead><tr><th scope="col">${escapeHtml(a)}</th><th scope="col">${escapeHtml(b)}</th></tr></thead><tbody>${LIMITS.map(([limit, order]) => `<tr><th scope="row" translate="no">${escapeHtml(limit)}</th><td translate="no">${escapeHtml(order)}</td></tr>`).join('')}</tbody></table>`);
   }
-  return parts.join('');
+  return `<section class="fs-step" aria-labelledby="fs-step-${number}">${parts.join('')}</section>`;
 }
 
 /** The <section> of the page for one language. */
@@ -374,6 +379,7 @@ export function firstStepsSection(language) {
   return `<section class="how-to-content first-steps" aria-labelledby="first-steps-title">
       <h1 id="first-steps-title">${escapeHtml(page.title)}</h1>
       <p class="fs-lead">${escapeHtml(page.lead)}</p>
+      <nav class="fs-map" aria-label="${escapeHtml(MAP_TITLE[language])}"><p>${escapeHtml(MAP_TITLE[language])}</p><ol>${page.steps.map((step, index) => `<li><a href="#fs-step-${index + 1}">${icon(STEP_KEYS[index])}<span>${escapeHtml(step.h.replace(/^\d+\.\s*/, ''))}</span></a></li>`).join('')}</ol></nav>
       ${page.steps.map((step, index) => stepHtml(step, page.labels, index + 1, language)).join('\n      ')}
     </section>`;
 }

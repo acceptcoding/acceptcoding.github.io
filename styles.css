@@ -1024,3 +1024,37 @@ h1, h2, h3, .home-intro h1 { letter-spacing: -.012em; }
 .fs-resources cite { color: var(--ink); font-style: normal; font-weight: 600; }
 .fs-resources a { font-weight: 600; }
 .fs-tag { font-size: 13px; }
+
+/* First steps: icons, one-line summaries, diagrams, cards. Static on purpose: no motion. */
+.fs-step { margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); }
+.fs-step h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 18px; }
+.fs-step .fs-ico, .fs-map .fs-ico, .fs-card .fs-ico { flex: none; width: 22px; height: 22px; color: var(--accent); }
+.fs-num { color: var(--accent); }
+.fs-tl { margin: 0 0 12px; padding: 8px 12px; border-left: 3px solid var(--accent); border-radius: 4px 10px 10px 4px; background: var(--soft); color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.4; }
+.fs-step p, .fs-step li { max-width: 62ch; }
+.fs-step .fs-tl { max-width: none; }
+.fs-map { margin: 18px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); }
+.fs-map p { margin: 0 0 6px; color: var(--muted); font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.fs-map ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 2px 14px; margin: 0; padding: 0; list-style: none; }
+.fs-map a { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 6px; border-radius: 8px; color: var(--ink); font-size: 14.5px; text-decoration: none; }
+.fs-map a:hover { background: var(--panel); }
+.fs-map .fs-ico { width: 18px; height: 18px; }
+.fs-figure { margin: 10px 0 14px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.fs-svg { display: block; width: 100%; height: auto; max-height: 150px; color: var(--ink); font: 600 14px 'Roboto Flex', system-ui, sans-serif; }
+.fs-svg text { fill: var(--ink); }
+.fs-svg .note { fill: var(--muted); font-size: 12.5px; font-weight: 500; }
+.fs-svg .plus { font-size: 20px; }
+.fs-svg .box { fill: var(--soft); stroke: var(--line); stroke-width: 1.5; }
+.fs-svg .box.accent { stroke: var(--accent); stroke-width: 2; }
+.fs-svg .line { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fs-svg .line.thick { stroke: var(--accent); stroke-width: 3; }
+.fs-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 8px; }
+.fs-card { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.fs-card strong { color: var(--ink); font-size: 14.5px; }
+.fs-card p { margin: 2px 0 0; font-size: 14px; line-height: 1.45; }
+.fs-checks { list-style: none; padding-left: 0; }
+.fs-checks li { position: relative; padding-left: 28px; }
+.fs-checks li::before { content: ''; position: absolute; left: 0; top: .25em; width: 16px; height: 16px; border: 2px solid var(--accent); border-radius: 5px; }
+.first-steps { scroll-behavior: auto; }
+.fs-step { scroll-margin-top: 14px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
