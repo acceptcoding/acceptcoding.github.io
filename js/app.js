@@ -1079,3 +1079,25 @@ if (pageIsCalendar) { updateDocumentTitle(); renderCalendar(); } else {
   renderHome();
   }
 }
+
+// First-steps page: one code block with a tab per language (all panels stay readable without JS).
+document.querySelectorAll('.fs-tabs').forEach((box) => {
+  const tabs = Array.from(box.querySelectorAll('[role="tab"]'));
+  const panels = Array.from(box.querySelectorAll('[role="tabpanel"]'));
+  const select = (index, focus = false) => {
+    tabs.forEach((tab, i) => { tab.setAttribute('aria-selected', String(i === index)); tab.tabIndex = i === index ? 0 : -1; });
+    panels.forEach((panel, i) => { panel.hidden = i !== index; });
+    if (focus) tabs[index].focus();
+  };
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => select(index));
+    tab.addEventListener('keydown', (event) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (step) { event.preventDefault(); select((index + step + tabs.length) % tabs.length, true); }
+      else if (event.key === 'Home') { event.preventDefault(); select(0, true); }
+      else if (event.key === 'End') { event.preventDefault(); select(tabs.length - 1, true); }
+    });
+  });
+  select(0);
+  box.classList.add('is-ready');
+});

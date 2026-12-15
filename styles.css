@@ -998,3 +998,25 @@ h1, h2, h3, .home-intro h1 { letter-spacing: -.012em; }
 .fs-limits th, .fs-limits td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; color: var(--ink); font-weight: 500; }
 .fs-limits thead th { color: var(--muted); font-size: 12.5px; font-weight: 600; }
 @media (max-width: 520px) { .fs-io { grid-template-columns: 1fr; } .first-steps { padding-inline: 14px; } }
+.fs-tablist { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; padding: 3px; border-radius: 12px; background: var(--panel-soft, rgba(127,127,127,.1)); }
+.fs-tablist [role='tab'] { flex: 1 1 auto; min-height: 36px; padding: 6px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; }
+.fs-tablist [role='tab']:hover { color: var(--ink); }
+.fs-tablist [role='tab'][aria-selected='true'] { background: var(--panel); color: var(--accent-strong, var(--accent)); box-shadow: inset 0 0 0 1px var(--line); }
+.fs-tablist [role='tab']:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fs-tabs.is-ready [role='tabpanel'][hidden] { display: none; }
+.fs-tabs [role='tabpanel'] { margin-top: 8px; }
+.fs-tabs:not(.is-ready) .fs-tablist { display: none; }
+.fs-tabs:not(.is-ready) [role='tabpanel'] + [role='tabpanel'] { margin-top: 12px; }
+.fs-java-note { margin-top: 8px; font-size: 13.5px; }
+.tok-keyword { color: #7a3fb0; font-weight: 600; }
+.tok-builtin { color: #0b6e8a; }
+.tok-string { color: #a0522d; }
+.tok-number { color: #b45309; }
+.tok-comment { color: #6b7a78; font-style: italic; }
+.tok-pre { color: #5a6b2a; }
+:root[data-theme='dark'] .tok-keyword { color: #c9a0f0; }
+:root[data-theme='dark'] .tok-builtin { color: #6cc9e3; }
+:root[data-theme='dark'] .tok-string { color: #e8a87c; }
+:root[data-theme='dark'] .tok-number { color: #f0b86a; }
+:root[data-theme='dark'] .tok-comment { color: #8fa3a0; }
+:root[data-theme='dark'] .tok-pre { color: #b5c77a; }

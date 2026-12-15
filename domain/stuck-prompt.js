@@ -72,7 +72,7 @@ const BODY = Object.freeze({
       '1. Como ler a entrada deste problema.',
       '2. Como imprimir a saída no formato exato.',
       '3. O que os limites do enunciado dizem sobre a velocidade necessária.',
-      'Use o estilo de competição, não o de mercado: leitura rápida, tudo no main, sem classes. Mostre código só para ler a entrada e imprimir a saída. Nunca a solução, nem nome de algoritmo.',
+      'Use o estilo de competição, não o de mercado: tudo no main, sem classes. Mostre código só para ler a entrada e imprimir a saída. Nunca a solução, nem nome de algoritmo.',
     ],
     en: [
       '',
@@ -82,7 +82,7 @@ const BODY = Object.freeze({
       '1. How to read the input of this problem.',
       '2. How to print the output in the exact format.',
       '3. What the limits in the statement say about the speed needed.',
-      'Use competition style, not industry style: fast input, everything in main, no classes. Show code only for reading input and printing output. Never the solution, no algorithm name.',
+      'Use competition style, not industry style: everything in main, no classes. Show code only for reading input and printing output. Never the solution, no algorithm name.',
     ],
     es: [
       '',
@@ -92,7 +92,7 @@ const BODY = Object.freeze({
       '1. Cómo leer la entrada de este problema.',
       '2. Cómo imprimir la salida en el formato exacto.',
       '3. Qué dicen los límites del enunciado sobre la velocidad necesaria.',
-      'Usa el estilo de competencia, no el de la industria: lectura rápida, todo en main, sin clases. Muestra código solo para leer la entrada e imprimir la salida. Nunca la solución, sin nombre de algoritmo.',
+      'Usa el estilo de competencia, no el de la industria: todo en main, sin clases. Muestra código solo para leer la entrada e imprimir la salida. Nunca la solución, sin nombre de algoritmo.',
     ],
   }),
   ask: Object.freeze({
