@@ -181,3 +181,42 @@ test('profile failures are typed and ladder/status unavailability is explicit', 
   assert.equal(result.reason, 'unavailable');
   assert.equal(statusCalls, 0);
 });
+
+test('a request made stale by a context change releases the syncing flag instead of hanging', async () => {
+  const info = deferred();
+  const phases = [];
+  let context = { handle: 'alice', date: '2026-09-18', ladder: null, ladderStatus: 'unavailable' };
+  const coordinator = createAccountSync({
+    initialState: context,
+    ports: {
+      getContext: () => context,
+      userInfo: () => info.promise,
+      userStatus: async () => [],
+      commit: (patch, meta) => phases.push([meta.phase, patch.syncing]),
+    },
+  });
+  const pending = coordinator.syncHandle('alice');
+  context = { ...context, ladder };
+  info.resolve([profile('Alice')]);
+  assert.equal((await pending).status, ACCOUNT_SYNC_STATUS.STALE);
+  assert.deepEqual(phases.at(-1), ['stale', false]);
+});
+
+test('a request replaced by a newer one does not release the newer one\'s syncing flag', async () => {
+  const first = deferred();
+  const second = deferred();
+  const phases = [];
+  const coordinator = createAccountSync({
+    initialState: { date: '2026-09-18', handle: 'alice', ladder, ladderStatus: 'ready' },
+    ports: {
+      userInfo: (handle) => (handle === 'alice' ? first.promise : second.promise),
+      userStatus: async () => [],
+      commit: (patch, meta) => phases.push(meta.phase),
+    },
+  });
+  const a = coordinator.syncHandle('alice');
+  coordinator.syncHandle('bob');
+  first.resolve([profile('Alice')]);
+  assert.equal((await a).status, ACCOUNT_SYNC_STATUS.STALE);
+  assert.ok(!phases.includes('stale'));
+});

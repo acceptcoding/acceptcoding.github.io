@@ -90,7 +90,7 @@ export function createAccountSync({
   };
   const unavailableVerification = (reason) => ({ status: 'UNAVAILABLE', solvedIds: new Set(), unsuccessfulIds: new Set(), reason });
 
-  async function syncHandle(rawHandle) {
+  async function runSync(rawHandle) {
     const displayHandle = String(rawHandle ?? '').trim();
     const normalized = normalizeHandle(displayHandle);
     if (!normalized) return { status: ACCOUNT_SYNC_STATUS.STALE, reason: 'EMPTY_HANDLE' };
@@ -177,6 +177,17 @@ export function createAccountSync({
     const verification = new Map(state.verification).set(key, result);
     commit({ verification, knownActivity, syncing: false, syncTarget: '', syncError: null }, { phase: 'complete', request: owned });
     return { status: ACCOUNT_SYNC_STATUS.COMPLETE, profile: user, verification: result };
+  }
+
+  // A request that turns stale because the page context moved (date, ladder) while no newer
+  // request or invalidate() took over would otherwise leave `syncing` true forever.
+  async function syncHandle(rawHandle) {
+    const expectedOwnership = requestOwnership + 1;
+    const result = await runSync(rawHandle);
+    if (result.status === ACCOUNT_SYNC_STATUS.STALE && requestOwnership === expectedOwnership) {
+      commit({ syncing: false, syncTarget: '' }, { phase: 'stale', request: expectedOwnership });
+    }
+    return result;
   }
 
   return Object.freeze({
