@@ -1020,3 +1020,7 @@ h1, h2, h3, .home-intro h1 { letter-spacing: -.012em; }
 :root[data-theme='dark'] .tok-number { color: #f0b86a; }
 :root[data-theme='dark'] .tok-comment { color: #8fa3a0; }
 :root[data-theme='dark'] .tok-pre { color: #b5c77a; }
+.fs-resources { margin-top: 4px; }
+.fs-resources cite { color: var(--ink); font-style: normal; font-weight: 600; }
+.fs-resources a { font-weight: 600; }
+.fs-tag { font-size: 13px; }
