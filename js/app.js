@@ -1,10 +1,10 @@
 import * as core from '../core.js?v=ladder-v17-feature-wave';
-import { COPY } from './i18n.js?v=ui-polish-35';
+import { COPY } from './i18n.js?v=ui-polish-37';
 import { userInfo, userStatus, problemUrl } from './codeforces.js?v=ui-polish-29';
 import { readLocal, writeLocal } from './storage.js?v=storage-v1';
 import { createLadderRepository } from './ladder-repository.js?v=ladder-repository-v1';
 import { createPersistence } from './persistence.js?v=persistence-v1';
-import { localizedRoute, parseRoute, routeLanguage, routePath } from './routes.js?v=routes-v1';
+import { localizedRoute, parseRoute, routeLanguage, routePath } from './routes.js?v=routes-v2';
 import { canonicalStateUrl, calendarDateUrl, calendarUrl, canonicalDateUrl, challengePath, challengeUrl, clearTransientChallengeState, getToday as resolveToday, isDevelopmentHost, navigate as navigateState, readNavigationState } from '../application/navigation.js';
 import { chooseTheme, effectiveTheme as resolveEffectiveTheme, persistenceDecision, resolveLanguage, resolvePreferences } from '../application/preferences.js';
 import * as calendarPolicy from '../domain/calendar.js';
@@ -28,7 +28,7 @@ const $ = (selector) => document.querySelector(selector);
 const DOCUMENT_TITLE = 'ACCEPT Coding Club';
 if (typeof MutationObserver !== 'undefined' && document.head) {
   new MutationObserver(() => {
-    if (document.title !== DOCUMENT_TITLE) document.title = DOCUMENT_TITLE;
+    if (document.title !== DOCUMENT_TITLE && !document.querySelector('.first-steps')) document.title = DOCUMENT_TITLE;
   }).observe(document.head, { childList: true, subtree: true, characterData: true });
 }
 const pageIsCalendar = Boolean($('#calendar'));
@@ -179,6 +179,7 @@ function fullDateText(date) {
   return new Intl.DateTimeFormat(currentLanguage(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(dateObject(date));
 }
 function updateDocumentTitle() {
+  if (document.querySelector('.first-steps')) return; // the static page keeps its own title
   document.title = DOCUMENT_TITLE;
 }
 function pageWasReloaded() {
@@ -263,6 +264,8 @@ function wirePrefs() {
         const target = new URL(localized, location.href);
         target.search = location.search;
         target.hash = location.hash;
+        // The first-steps page is static per language: load the translated page instead of re-rendering.
+        if (parseRoute(location.pathname).kind === 'first-steps') { location.assign(target); return; }
         const oldLanguage = routeLanguage(location.pathname, currentLanguage());
         history.replaceState({}, '', `${target.pathname}${target.search}${target.hash}`);
         document.querySelectorAll('main a[href]').forEach((link) => {
@@ -596,7 +599,8 @@ const stuckMenus = createStuckMenus(document, {
   get newTabLabel() { return t('externalLinkHint'); },
   problemId: stuckId,
   menuTitle: (problem) => `${stuckId(problem)} · ${problem.name}`,
-  get modes() { return [{ id: 'explain', label: t('stuckModeExplain') }, { id: 'ask', label: t('stuckModeAsk') }]; },
+  get backLabel() { return t('stuckBack'); },
+  get modes() { return [{ id: 'explain', label: t('stuckModeExplain') }, { id: 'ask', label: t('stuckModeAsk') }, { id: 'start', label: t('stuckModeStart') }]; },
   links: (problem, mode) => chatbotLinks(stuckPromptFor(problem, mode)),
   prompt: stuckPromptFor,
   copy: (text) => copyText(text),

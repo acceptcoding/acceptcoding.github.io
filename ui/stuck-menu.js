@@ -13,14 +13,15 @@ function button(doc, className) {
 }
 
 /**
- * The per-row "Travou?" menu of the problem table: one small icon button in its own
- * column opens a short vertical menu (chatbot links, then "Copy text"). Only one menu
- * is open at a time; Esc or a click elsewhere closes it and gives focus back.
+ * The per-row help menu of the problem table: one small icon button in its own column
+ * opens a short vertical menu in two steps. Step 1 asks what to ask for (understand the
+ * statement, ask a question, first steps); step 2 lists the chatbots for that action,
+ * then "Copy text". Only one menu is open at a time; Esc or a click elsewhere closes it
+ * and gives focus back.
  */
 export function createStuckMenus(doc, help) {
-  let open = null; // { trigger, menu, cell, reset, paint }
+  let open = null; // { trigger, menu, cell, reset }
   let serial = 0;
-  let mode = help.modes[0].id; // shared by every row; kept while the page lives
 
   function close({ restoreFocus = false } = {}) {
     if (!open) return;
@@ -34,7 +35,7 @@ export function createStuckMenus(doc, help) {
   }
 
   function items() {
-    return open ? Array.from(open.menu.children).filter((child) => /^menuitem/.test(child.getAttribute('role') ?? '')) : [];
+    return open ? Array.from(open.menu.children).filter((child) => !child.hidden && child.getAttribute('role') === 'menuitem') : [];
   }
 
   doc.addEventListener?.('click', (event) => {
@@ -81,16 +82,27 @@ export function createStuckMenus(doc, help) {
       title.setAttribute('aria-hidden', 'true');
       menu.append(title);
 
+      let mode = null; // null = step 1 (choose the action)
       const modeButtons = help.modes.map(({ id: modeId, label }) => {
         const choice = button(doc, 'stuck-item stuck-mode');
-        choice.setAttribute('role', 'menuitemradio');
+        choice.setAttribute('role', 'menuitem');
         choice.textContent = label;
-        choice.addEventListener('click', () => { mode = modeId; paint(); });
+        choice.addEventListener('click', () => { mode = modeId; paint(); linkNodes[0]?.focus?.(); });
         menu.append(choice);
-        return { modeId, choice };
+        return { modeId, label, choice };
       });
 
-      const linkNodes = help.links(problem, mode).map((bot) => {
+      const back = button(doc, 'stuck-item stuck-back');
+      back.setAttribute('role', 'menuitem');
+      back.addEventListener('click', () => {
+        const previous = mode;
+        mode = null;
+        paint();
+        modeButtons.find(({ modeId }) => modeId === previous)?.choice.focus?.();
+      });
+      menu.append(back);
+
+      const linkNodes = help.links(problem, help.modes[0].id).map((bot) => {
         const link = element(doc, 'a', 'stuck-item', bot.label);
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
@@ -101,13 +113,6 @@ export function createStuckMenus(doc, help) {
         return link;
       });
 
-      // Reflects the shared mode on the radios and on every chatbot link of this row.
-      function paint() {
-        for (const { modeId, choice } of modeButtons) choice.setAttribute('aria-checked', String(modeId === mode));
-        help.links(problem, mode).forEach((bot, index) => { linkNodes[index].href = bot.href; });
-      }
-      paint();
-
       const copy = button(doc, 'stuck-item stuck-copy');
       copy.setAttribute('role', 'menuitem');
       const copyIcon = element(doc, 'span', 'stuck-copy-icon');
@@ -115,7 +120,12 @@ export function createStuckMenus(doc, help) {
       const copyText = element(doc, 'span', 'stuck-copy-text', help.copyLabel);
       copy.append(copyIcon, copyText);
       let resetTimer = null;
-      const reset = () => { globalThis.clearTimeout?.(resetTimer); copyText.textContent = help.copyLabel; };
+      const reset = () => {
+        globalThis.clearTimeout?.(resetTimer);
+        copyText.textContent = help.copyLabel;
+        mode = null;
+        paint();
+      };
       copy.addEventListener('click', async () => {
         globalThis.clearTimeout?.(resetTimer);
         try {
@@ -130,6 +140,20 @@ export function createStuckMenus(doc, help) {
       });
       menu.append(copy);
 
+      // Shows step 1 (the actions) while no action is chosen, step 2 (back, chatbots, copy) after.
+      function paint() {
+        const chosen = modeButtons.find(({ modeId }) => modeId === mode);
+        for (const { choice } of modeButtons) choice.hidden = Boolean(chosen);
+        back.hidden = !chosen;
+        linkNodes.forEach((link) => { link.hidden = !chosen; });
+        copy.hidden = !chosen;
+        if (!chosen) return;
+        back.textContent = chosen.label;
+        back.setAttribute('aria-label', `${chosen.label}, ${help.backLabel}`);
+        help.links(problem, mode).forEach((bot, index) => { linkNodes[index].href = bot.href; });
+      }
+      paint();
+
       trigger.addEventListener('click', () => {
         const wasOpen = open?.trigger === trigger;
         close();
@@ -138,7 +162,6 @@ export function createStuckMenus(doc, help) {
         trigger.setAttribute('aria-expanded', 'true');
         const below = (trigger.getBoundingClientRect?.().bottom ?? 0) + (menu.offsetHeight ?? 0);
         if (below > (globalThis.innerHeight ?? Infinity)) menu.classList?.add?.('is-up');
-        paint();
         open = { trigger, menu, cell, reset };
         items()[0]?.focus?.();
       });

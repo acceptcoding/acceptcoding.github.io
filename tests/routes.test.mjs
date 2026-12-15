@@ -36,3 +36,10 @@ test('route generation and language switching preserve context', () => {
   assert.equal(isCleanPublicRoute('/en/previous/'), false);
   assert.equal(isCleanPublicRoute('/previous.html'), false);
 });
+
+test('the first-steps page is a clean public route that keeps its language switch', () => {
+  assert.deepEqual(parseRoute('/pt/first-steps/'), { kind: 'first-steps', language: 'pt', path: '/pt/first-steps/' });
+  assert.equal(routePath('es', 'first-steps'), '/es/first-steps/');
+  assert.equal(localizedRoute('/en/first-steps/', 'pt'), '/pt/first-steps/');
+  assert.equal(isCleanPublicRoute('/en/first-steps/'), true);
+});

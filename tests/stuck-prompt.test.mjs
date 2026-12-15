@@ -25,7 +25,7 @@ test('prompt is written in the requested language and falls back to English', ()
 });
 
 test('tutoring prompt never guesses the statement and stays short', () => {
-  for (const language of ['pt', 'en', 'es']) assert.ok(buildStuckPrompt({ language, ...problem }).length < 600, language);
+  for (const language of ['pt', 'en', 'es']) assert.ok(buildStuckPrompt({ language, ...problem }).length < 800, language);
   const en = buildStuckPrompt({ language: 'en', ...problem });
   assert.match(en, /web search/);
   assert.match(en, /full statement/);
@@ -40,7 +40,7 @@ test('tutoring prompt never guesses the statement and stays short', () => {
 });
 
 test('modes: explain is the default and tutoring is the second one', () => {
-  assert.deepEqual(STUCK_MODES, ['explain', 'ask']);
+  assert.deepEqual(STUCK_MODES, ['explain', 'ask', 'start']);
   for (const language of ['pt', 'en', 'es']) {
     assert.equal(build({ language, ...problem }), build({ language, mode: 'explain', ...problem }));
     assert.notEqual(build({ language, mode: 'explain', ...problem }), build({ language, mode: 'ask', ...problem }));
@@ -65,7 +65,36 @@ test('explain prompt translates and simplifies without touching numbers, samples
   for (const language of ['pt', 'en', 'es']) {
     const text = build({ language, mode: 'explain', ...problem });
     assert.ok(text.includes(problem.url) && text.includes('Watermelon'));
-    assert.ok(text.length < 800, language);
+    assert.ok(text.length < 1000, language);
+  }
+});
+
+test('every mode asks for simple, literal, step-by-step language', () => {
+  const rules = {
+    pt: /frases curtas, uma ideia por frase, sentido literal, sem metáfora/,
+    en: /short sentences, one idea per sentence, literal meaning, no metaphors/,
+    es: /frases cortas, una idea por frase, sentido literal, sin metáforas/,
+  };
+  for (const language of ['pt', 'en', 'es']) {
+    for (const mode of STUCK_MODES) assert.match(build({ language, mode, ...problem }), rules[language], `${language} ${mode}`);
+  }
+});
+
+test('first-steps prompt teaches competitive style for non-programmers and never the solution', () => {
+  const en = build({ language: 'en', mode: 'start', ...problem });
+  assert.match(en, /I do not know how to program/);
+  assert.match(en, /C, C\+\+ or Python; Java and Kotlin also work/);
+  assert.match(en, /one step at a time/);
+  assert.match(en, /wait for me to say "ok"/);
+  assert.match(en, /competition style, not industry style/);
+  assert.match(en, /Show code only for reading input and printing output/);
+  assert.match(en, /Never the solution/);
+  assert.match(build({ language: 'pt', mode: 'start', ...problem }), /estilo de competição, não o de mercado/);
+  assert.match(build({ language: 'es', mode: 'start', ...problem }), /estilo de competencia, no el de la industria/);
+  for (const language of ['pt', 'en', 'es']) {
+    const text = build({ language, mode: 'start', ...problem });
+    assert.ok(text.includes(problem.url) && text.includes('Watermelon'));
+    assert.ok(text.length < 1300, language);
   }
 });
 
@@ -109,5 +138,5 @@ test('every language has the Stuck? copy', async () => {
   globalThis.localStorage = { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) };
   const { COPY } = await import('../js/i18n.js');
   assert.deepEqual([COPY.pt.stuck, COPY.en.stuck, COPY.es.stuck], ['Travou?', 'Stuck?', '¿Te trabaste?']);
-  for (const copy of Object.values(COPY)) assert.ok(copy.stuckHeader && copy.stuckCopy && copy.stuckCopied && copy.stuckModeExplain && copy.stuckModeAsk);
+  for (const copy of Object.values(COPY)) assert.ok(copy.stuckHeader && copy.stuckCopy && copy.stuckCopied && copy.stuckModeExplain && copy.stuckModeAsk && copy.stuckModeStart);
 });

@@ -31,6 +31,7 @@ export function parseRoute(pathname = '/') {
   const language = segments[0];
   if (segments.length === 1) return { kind: 'home', language, path };
   if (segments.length === 2 && segments[1] === 'daily') return { kind: 'daily', language, path };
+  if (segments.length === 2 && segments[1] === 'first-steps') return { kind: 'first-steps', language, path };
   if (segments.length === 2 && (segments[1] === 'challenges' || segments[1] === 'previous')) {
     return segments[1] === 'previous'
       ? { kind: 'challenges', language, legacy: true, path }
@@ -49,6 +50,7 @@ export function routePath(language, kind, date = null) {
   if (kind === 'home') return `/${lang}/`;
   if (kind === 'daily') return `/${lang}/daily/`;
   if (kind === 'challenges') return `/${lang}/challenges/`;
+  if (kind === 'first-steps') return `/${lang}/first-steps/`;
   if (kind === 'dated' && isRouteDate(date)) return `/${lang}/challenges/${date}/`;
   throw new RangeError(`Unsupported ACCEPT route: ${kind}`);
 }
@@ -61,7 +63,7 @@ export function routeLanguage(pathname, fallback = 'en') {
 export function localizedRoute(pathname, language) {
   const route = parseRoute(pathname);
   if (!PUBLIC_LANGUAGES.includes(language) || route.kind === 'not-found') return null;
-  if (['home', 'daily', 'challenges'].includes(route.kind)) return routePath(language, route.kind);
+  if (['home', 'daily', 'challenges', 'first-steps'].includes(route.kind)) return routePath(language, route.kind);
   if (route.kind === 'dated') return routePath(language, 'dated', route.date);
   return null;
 }

@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { COPY } from '../js/i18n.js';
+import { FIRST_STEPS, firstStepsSection } from './first-steps-content.mjs';
 
 const root = process.cwd();
 const languages = ['pt', 'en', 'es'];
@@ -63,6 +64,7 @@ function publicize(source, language, page = 'daily', canonicalPath = null) {
     .replaceAll('href="balloon', 'href="/balloon')
     .replaceAll('src="balloon', 'src="/balloon')
     .replaceAll('href="./"', `href="/${language}/"`)
+    .replaceAll('href="/pt/first-steps/"', `href="/${language}/first-steps/"`)
     .replaceAll('href="previous.html', `href="/${language}/challenges/`)
 
     .replace(/<script>!function\(\)\{try\{var t=localStorage\.getItem\('accept-theme'\);/, `<script>!function(){try{var m=location.pathname.match(/^\\/(pt|en|es)(?:\\/|$)/);var t=localStorage.getItem('accept-theme');`)
@@ -140,6 +142,19 @@ function homePage(source, language, help) {
     .replace('<main class="shell" id="how-to">', '<main class="shell" id="home">');
 }
 
+function firstStepsPage(source, language, help) {
+  const marker = '    <div class="preference-tools-below">\n';
+  const withHelp = source.replace(marker, marker + help);
+  const start = withHelp.indexOf('    <a class="how-to-return"');
+  const end = withHelp.indexOf('    </section>', start) + '    </section>'.length;
+  if (start < 0 || end < 0) throw new Error('Could not locate first-steps template content');
+  const page = FIRST_STEPS[language];
+  return publicize(withHelp.slice(0, start) + `    ${firstStepsSection(language)}` + withHelp.slice(end), language, 'first-steps', `/${language}/first-steps/`)
+    .replace(/<meta name="description" content="[^"]*">/i, `<meta name="description" content="${escapeAttribute(page.description)}">`)
+    .replace(/<title>[^<]*<\/title>/, `<title>${escapeAttribute(page.title)} — ACCEPT Coding Club</title>`)
+    .replace("document.title='ACCEPT Coding Club'", `document.title=${JSON.stringify(`${page.title} — ACCEPT Coding Club`)}`);
+}
+
 const [daily, previous, homeTemplate] = await Promise.all([
   readFile(`${root}/index.html`, 'utf8'),
   readFile(`${root}/previous.html`, 'utf8'),
@@ -153,9 +168,11 @@ for (const language of languages) {
   const challengesDir = `${homeDir}/challenges`;
   await Promise.all([mkdir(homeDir, { recursive: true }), mkdir(dailyDir, { recursive: true }), mkdir(challengesDir, { recursive: true })]);
   await writeFile(`${homeDir}/index.html`, homePage(homeTemplate, language, helpMenu(daily)));
+  await mkdir(`${homeDir}/first-steps`, { recursive: true });
+  await writeFile(`${homeDir}/first-steps/index.html`, firstStepsPage(homeTemplate, language, helpMenu(daily)));
   await writeFile(`${dailyDir}/index.html`, publicize(daily, language, 'daily', `/${language}/daily/`));
   await writeFile(`${challengesDir}/index.html`, publicize(previous, language, 'challenges', `/${language}/challenges/`));
-  written += 3;
+  written += 4;
   for (const date of dates) {
     const dateDir = `${challengesDir}/${date}`;
     await mkdir(dateDir, { recursive: true });
