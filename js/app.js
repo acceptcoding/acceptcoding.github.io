@@ -1,5 +1,5 @@
 import * as core from '../core.js?v=ladder-v17-feature-wave';
-import { COPY } from './i18n.js?v=ui-polish-40';
+import { COPY } from './i18n.js?v=ui-polish-41';
 import { userInfo, userStatus, problemUrl } from './codeforces.js?v=ui-polish-29';
 import { readLocal, writeLocal } from './storage.js?v=storage-v1';
 import { createLadderRepository } from './ladder-repository.js?v=ladder-repository-v1';

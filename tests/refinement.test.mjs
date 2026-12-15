@@ -389,7 +389,7 @@ test('both pages use a progressive first-paint shell and pre-paint theme bootstr
     assert.match(page, /localStorage\.getItem\('accept-theme'\)/);
     assert.doesNotMatch(app, /prefers-color-scheme: dark/);
     assert.match(page, /language-pending \.theme-current-icon\{visibility:hidden\}/);
-    assert.match(page, /<link rel="stylesheet" href="styles\.css\?v=ui-polish-71">/);
+    assert.match(page, /<link rel="stylesheet" href="styles\.css\?v=ui-polish-72">/);
     assert.doesNotMatch(page, /body\s*\{[^}]*?(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0)/);
     assert.ok(page.includes('rel="preload" href="assets/fonts/roboto-flex/roboto-flex-latin-ext.woff2"'));
   }
@@ -403,7 +403,7 @@ test('all routes invalidate module cache and identify the guide before first pai
     assert.match(page, /document\.title='ACCEPT Coding Club'/);
   }
     assert.match(app, /core\.js\?v=ladder-v17-feature-wave/);
-  assert.match(app, /i18n\.js\?v=ui-polish-40/);
+  assert.match(app, /i18n\.js\?v=ui-polish-41/);
   assert.match(app, /codeforces\.js\?v=ui-polish-29/);
   assert.doesNotMatch(`${html}${previous}${howTo}`, /h\?'How to use ACCEPT\?'/);
 });
