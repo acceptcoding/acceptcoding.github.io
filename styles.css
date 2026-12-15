@@ -904,9 +904,9 @@ main.shell { animation: page-in .32s ease backwards; }
 .preference-tools-below .language-icon,
 .preference-tools-below .theme-current-icon,
 .preference-tools-below .help-icon { transition: transform .22s cubic-bezier(.2, .7, .2, 1); }
-.preference-tools-below .preference-trigger:hover .help-icon { transform: rotate(-12deg) scale(1.1); }
+.preference-tools-below .preference-trigger:hover .help-icon { transform: scale(1.1); }
 .preference-tools-below .preference-trigger:hover .language-icon { transform: scale(1.1); }
-.preference-tools-below .preference-trigger:hover .theme-current-icon { transform: rotate(24deg); }
+.preference-tools-below .preference-trigger:hover .theme-current-icon { transform: scale(1.1); }
 .help-menu[open] .help-backdrop { animation: backdrop-in .2s ease backwards; }
 .help-menu[open] .help-popover,
 .preference-menu[open] .preference-options { animation: dialog-in .2s cubic-bezier(.2, .7, .2, 1) backwards; }
@@ -1058,5 +1058,5 @@ h1, h2, h3, .home-intro h1 { letter-spacing: -.012em; }
 .first-steps { scroll-behavior: auto; }
 .fs-step { scroll-margin-top: 14px; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-.feedback-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; }
-.feedback-link:hover, .feedback-link:focus-visible { color: var(--accent); text-decoration: underline; }
+a.preference-trigger { text-decoration: none; }
+.preference-tools-below { flex-wrap: wrap; gap: 4px 8px; }

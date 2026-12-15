@@ -64,7 +64,7 @@ function publicize(source, language, page = 'daily', canonicalPath = null) {
     .replaceAll('href="balloon', 'href="/balloon')
     .replaceAll('src="balloon', 'src="/balloon')
     .replaceAll('href="./"', `href="/${language}/"`)
-    .replace(/(class="feedback-link" href=")[^"]*/, `$1${COPY[language].feedbackUrl}`)
+    .replace(/(class="preference-trigger feedback-link" href=")[^"]*/, `$1${COPY[language].feedbackUrl}`)
     .replaceAll('href="/pt/first-steps/"', `href="/${language}/first-steps/"`)
     .replaceAll('href="previous.html', `href="/${language}/challenges/`)
 

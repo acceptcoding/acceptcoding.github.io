@@ -76,11 +76,11 @@ test('public metadata declares authorship, MIT, and one authoritative alpha vers
   assert.equal(JSON.parse(packageJson).version, '0.0.1');
 });
 
-test('the footer links to the feedback form of each language, opening in a new tab', async () => {
+test('the tools row links to the feedback form of each language, opening in a new tab', async () => {
   const { COPY } = await import('../js/i18n.js');
   for (const language of ['pt', 'en', 'es']) {
     assert.match(COPY[language].feedbackUrl, /^https:\/\/forms\.gle\/[\w-]+$/);
     const page = await read(`${language}/daily/index.html`);
-    assert.ok(page.includes(`class="feedback-link" href="${COPY[language].feedbackUrl}" target="_blank" rel="noopener noreferrer"`), language);
+    assert.ok(page.includes(`class="preference-trigger feedback-link" href="${COPY[language].feedbackUrl}" target="_blank" rel="noopener noreferrer"`), language);
   }
 });
