@@ -968,3 +968,7 @@ h1, h2, h3, .home-intro h1 { letter-spacing: -.012em; }
 .problem-link:hover .problem-title, .problem-link:focus-visible .problem-title { text-decoration-color: currentColor; }
 .rating { letter-spacing: .01em; }
 .stuck-row-button, .stuck-item { transition: background-color .16s ease, color .16s ease; }
+
+/* Copy-link feedback never wraps, so the button keeps its height */
+.share-button, .share-button span { white-space: nowrap; }
+.daily-shell .share-button { min-width: 9.5em; }
