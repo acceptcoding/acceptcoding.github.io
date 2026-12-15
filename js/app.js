@@ -1,5 +1,5 @@
 import * as core from '../core.js?v=ladder-v17-feature-wave';
-import { COPY } from './i18n.js?v=ui-polish-37';
+import { COPY } from './i18n.js?v=ui-polish-38';
 import { userInfo, userStatus, problemUrl } from './codeforces.js?v=ui-polish-29';
 import { readLocal, writeLocal } from './storage.js?v=storage-v1';
 import { createLadderRepository } from './ladder-repository.js?v=ladder-repository-v1';
@@ -846,7 +846,12 @@ function wireSync() {
   });
 }
 
+function updateFeedbackLink() {
+  const link = $('.feedback-link');
+  if (link) link.href = t('feedbackUrl');
+}
 function renderLocalizedState() {
+  updateFeedbackLink();
   if (pageIsHome) { renderHomeWeek(); updateDocumentTitle(); return; }
   if (pageIsHowTo) { updateDocumentTitle(); return; }
   if (pageIsCalendar) { redrawCalendar?.(); updateDocumentTitle(); return; }

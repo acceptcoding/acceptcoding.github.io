@@ -1058,3 +1058,5 @@ h1, h2, h3, .home-intro h1 { letter-spacing: -.012em; }
 .first-steps { scroll-behavior: auto; }
 .fs-step { scroll-margin-top: 14px; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+.feedback-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; }
+.feedback-link:hover, .feedback-link:focus-visible { color: var(--accent); text-decoration: underline; }

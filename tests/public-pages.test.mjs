@@ -10,7 +10,7 @@ test('public pages keep only Home, Daily and Previous', async () => {
     read('index.html'), read('js/i18n.js'),
   ]);
   assert.doesNotMatch(home, /first-ac\.html|materials\.html|firstAcLink|materialsLink/);
-  assert.doesNotMatch(i18n, /firstAc|materials|feedback/i);
+  assert.doesNotMatch(i18n, /firstAc|materials/i);
 });
 
 test('How-to is removed from the public surface', async () => {
@@ -74,4 +74,13 @@ test('public metadata declares authorship, MIT, and one authoritative alpha vers
   assert.match(readme, /Passo Fundo, RS, Brasil/);
   assert.match(license, /MIT License/);
   assert.equal(JSON.parse(packageJson).version, '0.0.1');
+});
+
+test('the footer links to the feedback form of each language, opening in a new tab', async () => {
+  const { COPY } = await import('../js/i18n.js');
+  for (const language of ['pt', 'en', 'es']) {
+    assert.match(COPY[language].feedbackUrl, /^https:\/\/forms\.gle\/[\w-]+$/);
+    const page = await read(`${language}/daily/index.html`);
+    assert.ok(page.includes(`class="feedback-link" href="${COPY[language].feedbackUrl}" target="_blank" rel="noopener noreferrer"`), language);
+  }
 });
