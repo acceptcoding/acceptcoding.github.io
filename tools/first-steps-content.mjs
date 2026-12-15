@@ -18,9 +18,9 @@ using namespace std;
 int main() {
     int n;
     cin >> n;
-    long long sum = 0;
+    int sum = 0;
     for (int i = 0; i < n; i++) {
-        long long x;
+        int x;
         cin >> x;
         sum += x;
     }
@@ -33,13 +33,13 @@ int main() {
 int main() {
     int n;
     scanf("%d", &n);
-    long long sum = 0;
+    int sum = 0;
     for (int i = 0; i < n; i++) {
-        long long x;
-        scanf("%lld", &x);
+        int x;
+        scanf("%d", &x);
         sum += x;
     }
-    printf("%lld\\n", sum);
+    printf("%d\\n", sum);
     return 0;
 }
 ` },
@@ -49,9 +49,9 @@ public class Main {
     public static void main(String[] args) {
         Scanner in = new Scanner(System.in);
         int n = in.nextInt();
-        long sum = 0;
+        int sum = 0;
         for (int i = 0; i < n; i++) {
-            sum += in.nextLong();
+            sum += in.nextInt();
         }
         System.out.println(sum);
     }
@@ -59,7 +59,7 @@ public class Main {
 ` },
   { id: 'kotlin', label: 'Kotlin', code: `fun main() {
     val n = readLine()!!.trim().toInt()
-    val numbers = readLine()!!.trim().split(" ").map { it.toLong() }
+    val numbers = readLine()!!.trim().split(" ").map { it.toInt() }
     println(numbers.take(n).sum())
 }
 ` },
