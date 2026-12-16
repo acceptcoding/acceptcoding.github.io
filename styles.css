@@ -1065,3 +1065,7 @@ a.preference-trigger { text-decoration: none; }
 #home .home-primary-action { min-height: 44px; padding: 10px 20px; font-size: 15.5px; }
 #home .home-history-action { min-height: 36px; padding: 6px 12px; border-color: var(--line); background: transparent; color: var(--muted); font-size: 14px; font-weight: 600; }
 #home .home-history-action:hover, #home .home-history-action:focus-visible { border-color: var(--accent); background: var(--soft); color: var(--accent); }
+
+/* Same horizontal position on every page: reserve the scrollbar gutter and align the home footer with the card. */
+html { scrollbar-gutter: stable; }
+#home > footer, #how-to > footer { width: min(100%, 500px); margin-inline: auto; }
