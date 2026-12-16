@@ -389,7 +389,7 @@ test('both pages use a progressive first-paint shell and pre-paint theme bootstr
     assert.match(page, /localStorage\.getItem\('accept-theme'\)/);
     assert.doesNotMatch(app, /prefers-color-scheme: dark/);
     assert.match(page, /language-pending \.theme-current-icon\{visibility:hidden\}/);
-    assert.match(page, /<link rel="stylesheet" href="styles\.css\?v=ui-polish-72">/);
+    assert.match(page, /<link rel="stylesheet" href="styles\.css\?v=ui-polish-73">/);
     assert.doesNotMatch(page, /body\s*\{[^}]*?(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0)/);
     assert.ok(page.includes('rel="preload" href="assets/fonts/roboto-flex/roboto-flex-latin-ext.woff2"'));
   }

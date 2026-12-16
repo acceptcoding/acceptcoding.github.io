@@ -1060,3 +1060,8 @@ h1, h2, h3, .home-intro h1 { letter-spacing: -.012em; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 a.preference-trigger { text-decoration: none; }
 .preference-tools-below { flex-wrap: wrap; gap: 4px 8px; }
+
+/* Home: Practice is the main action; the archive link is secondary. */
+#home .home-primary-action { min-height: 44px; padding: 10px 20px; font-size: 15.5px; }
+#home .home-history-action { min-height: 36px; padding: 6px 12px; border-color: var(--line); background: transparent; color: var(--muted); font-size: 14px; font-weight: 600; }
+#home .home-history-action:hover, #home .home-history-action:focus-visible { border-color: var(--accent); background: var(--soft); color: var(--accent); }
