@@ -40,10 +40,9 @@ test('404 fallback has no canonical while generated public routes retain route c
     read('en/index.html'),
     read('en/daily/index.html'),
     read('en/challenges/index.html'),
-    read('en/challenges/2026-09-23/index.html'),
   ]);
-  assert.doesNotMatch(pages[0], /rel="canonical"/);
-  for (const [page, canonical] of pages.slice(1).map((page, index) => [page, ['/en/', '/en/daily/', '/en/challenges/', '/en/challenges/2026-09-23/'][index]])) {
+  assert.doesNotMatch(pages[0].replace(/<script[\s\S]*?<\/script>/g, ''), /rel="canonical"/);
+  for (const [page, canonical] of pages.slice(1).map((page, index) => [page, ['/en/', '/en/daily/', '/en/challenges/'][index]])) {
     assert.equal(page.match(/rel="canonical"/g)?.length, 1);
     assert.match(page, new RegExp(`<link rel="canonical" href="${canonical.replaceAll('/', '\\/')}">`));
   }

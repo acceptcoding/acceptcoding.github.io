@@ -25,8 +25,10 @@ ACCEPT is distributed under the [MIT License](LICENSE).
 - `js/i18n.js` contains PT, EN, and ES copy.
 - `previous.html` is the calendar source template. The public archive is
   `/{lang}/challenges/`, and each date has the permanent URL
-  `/{lang}/challenges/YYYY-MM-DD/`. The old `/{lang}/previous/` paths remain
-  compatibility aliases.
+  `/{lang}/challenges/YYYY-MM-DD/`. There is no file per date: `404.html`
+  recognizes a valid date between launch and today, loads the daily page in
+  place, and keeps the URL. GitHub Pages still answers those URLs with status
+  404. The old `/{lang}/previous/` paths remain compatibility aliases.
 - `first-ac.html` is a short, beginner-oriented path to a first Accepted.
 - `materials.html` is a curated multilingual resource list.
 

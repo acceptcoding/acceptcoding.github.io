@@ -11,19 +11,6 @@ const descriptions = {
   es: { home: 'Práctica diaria de programación con tres problemas de Codeforces. Resuelve uno.', daily: 'Entrenamiento diario con tres problemas de Codeforces. Resuelve uno.', challenges: 'Calendario de desafíos de ACCEPT.' },
 };
 
-function localDate() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-}
-
-function eachDate(start, end) {
-  const dates = [];
-  for (let cursor = new Date(`${start}T12:00:00Z`); cursor <= new Date(`${end}T12:00:00Z`); cursor.setUTCDate(cursor.getUTCDate() + 1)) {
-    dates.push(cursor.toISOString().slice(0, 10));
-  }
-  return dates;
-}
-
 function escapeAttribute(value) {
   return String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;');
 }
@@ -107,8 +94,12 @@ function notFoundPage(source) {
   const textAttribute = key => escapeAttribute(JSON.stringify(text(key)));
   const section = `<section class="not-found" aria-labelledby="not-found-title"><p class="section-kicker">404</p><h1 id="not-found-title" data-404-text="${textAttribute('title')}\">Page not found</h1><p class="home-lead" data-404-text="${textAttribute('message')}\">That address does not exist.</p><div class="not-found-actions" data-404-recovery aria-label="Recovery links"><a class="not-found-primary" data-404-link="daily" href="/en/daily/" data-404-text="${textAttribute('daily')}\">Today's training</a><a class="not-found-secondary" data-404-link="challenges" href="/en/challenges/" data-404-text="${textAttribute('challenges')}\">Previous challenges</a></div></section>`;
   const recoveryScript = `<script>!function(){var c=${JSON.stringify(COPY)},m=location.pathname.match(/^\\/(pt|en|es)(?:\\/|$)/),s=localStorage.getItem('accept-language'),p=(navigator.languages&&navigator.languages[0])||navigator.language||'',l=m?.[1]||s||String(p).toLowerCase().split('-')[0];l=l==='pt'||l==='es'?l:'en';document.documentElement.lang=l;document.documentElement.dataset.language=l;document.title=${JSON.stringify(Object.fromEntries(Object.entries(notFoundCopy).map(([language, copy]) => [language, copy.pageTitle])))}[l];var copy=c[l]||c.en;document.querySelectorAll('[data-i18n]').forEach(function(e){var k=e.dataset.i18n;if(copy[k]!==undefined)e.textContent=copy[k]});document.querySelectorAll('[data-i18n-aria]').forEach(function(e){var k=e.dataset.i18nAria;if(copy[k]!==undefined)e.setAttribute('aria-label',copy[k])});document.querySelectorAll('[data-i18n-title]').forEach(function(e){var k=e.dataset.i18nTitle;if(copy[k]!==undefined)e.title=copy[k]});document.querySelectorAll('[data-i18n-placeholder]').forEach(function(e){var k=e.dataset.i18nPlaceholder;if(copy[k]!==undefined)e.placeholder=copy[k]});document.querySelectorAll('.language-current').forEach(function(e){e.textContent=l.toUpperCase()});document.querySelectorAll('[data-404-text]').forEach(function(e){var c=JSON.parse(e.dataset['404Text']);e.textContent=c[l]});document.querySelectorAll('[data-404-link]').forEach(function(e){e.href='/'+l+'/'+({home:'',daily:'daily/',challenges:'challenges/'}[e.dataset['404Link']]||'')});document.querySelectorAll('[data-404-nav]').forEach(function(e){e.setAttribute('aria-label',l==='pt'?'Navegação principal':l==='es'?'Navegación principal':'Primary navigation')});document.querySelectorAll('[data-404-recovery]').forEach(function(e){e.setAttribute('aria-label',l==='pt'?'Links para recuperação':l==='es'?'Enlaces de recuperación':'Recovery links')});document.documentElement.classList.remove('language-pending')}();</script>`;
+  // GitHub Pages serves this file for every missing path. A dated challenge URL is not an
+  // error: the day is computed in the browser, so load the daily page in place and keep the URL.
+  const datedRouteScript = `<script data-dated-route>!function(){var m=location.pathname.match(/^\\/(pt|en|es)\\/(?:challenges|previous)\\/(\\d{4}-\\d{2}-\\d{2})\\/?$/);if(!m)return;var d=m[2],c=new Date(d+'T12:00:00Z'),n=new Date(),t=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');if(isNaN(c)||c.toISOString().slice(0,10)!==d||d<'${launchDate}'||d>t)return;var h=document.createElement('style');h.textContent='body{visibility:hidden}';document.head.appendChild(h);fetch('/'+m[1]+'/daily/').then(function(r){return r.ok?r.text():Promise.reject()}).then(function(x){document.open();document.write(x.replace(/<link rel="canonical" href="[^"]*">/,'<link rel="canonical" href="'+location.pathname+'">'));document.close()}).catch(function(){h.remove()})}();</script>`;
   return `${publicSource.slice(0, mainStart)}${masthead}\n    ${nav}\n    ${section}\n${footer}${recoveryScript}\n</main>\n</body>\n</html>`
-    .replace('<html lang="en"', '<html lang="en" data-route-fallback="true"');
+    .replace('<html lang="en"', '<html lang="en" data-route-fallback="true"')
+    .replace('</title>', `</title>\n  ${datedRouteScript}`);
 }
 
 function helpMenu(source) {
@@ -161,7 +152,6 @@ const [daily, previous, homeTemplate] = await Promise.all([
   readFile(`${root}/previous.html`, 'utf8'),
   readFile(`${root}/tools/templates/home-template.html`, 'utf8'),
 ]);
-const dates = eachDate(launchDate, localDate());
 let written = 0;
 for (const language of languages) {
   const homeDir = `${root}/${language}`;
@@ -174,12 +164,6 @@ for (const language of languages) {
   await writeFile(`${dailyDir}/index.html`, publicize(daily, language, 'daily', `/${language}/daily/`));
   await writeFile(`${challengesDir}/index.html`, publicize(previous, language, 'challenges', `/${language}/challenges/`));
   written += 4;
-  for (const date of dates) {
-    const dateDir = `${challengesDir}/${date}`;
-    await mkdir(dateDir, { recursive: true });
-    await writeFile(`${dateDir}/index.html`, publicize(daily, language, 'daily', `/${language}/challenges/${date}/`));
-    written += 1;
-  }
 }
 await writeFile(`${root}/404.html`, notFoundPage(daily));
-console.log(`Generated ${written} locale route entry files for ${languages.length} languages through ${localDate()}.`);
+console.log(`Generated ${written} locale route entry files for ${languages.length} languages.`);
